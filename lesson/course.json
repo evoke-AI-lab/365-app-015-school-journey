@@ -1,0 +1,13 @@
+{
+  "views": [
+    {
+      "key": "main",
+      "entry": "jan-2027/activity.js",
+      "className": "",
+      "markup": "<div id=\"root\"></div>",
+      "styles": [
+        "jan-2027/activity.css"
+      ]
+    }
+  ]
+}
