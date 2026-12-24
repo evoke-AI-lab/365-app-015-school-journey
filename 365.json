@@ -5,19 +5,20 @@
     "en": "The Journey to School"
   },
   "tagline": {
-    "zh-HK": "為甚麼前往鄰街的學校反而較慢？",
-    "en": "Why might a nearby school take longer to reach?"
+    "zh-HK": "少走一段樓梯，要多走多遠？",
+    "en": "How much further is the way without stairs?"
   },
   "description": {
-    "zh-HK": "把步行、等候和轉乘放入同一趟旅程，比較不同返校路線，另存實地試路紀錄。",
-    "en": "Compare walking, waiting and transfers along alternative journeys to school, then take a field check sheet with you."
+    "zh-HK": "在香港七個街區的立體行人路網比較上學和接送路線。調整步速及等候，實地試走後把兩份紀錄交給家人。",
+    "en": "Compare school walks across seven local 3D neighbourhoods. Check paths, change waiting times and carry two field trials home."
   },
   "audiences": [
     "teacher",
     "student"
   ],
   "subjects": [
-    "cross"
+    "cross",
+    "stem"
   ],
   "levels": [
     "primary",

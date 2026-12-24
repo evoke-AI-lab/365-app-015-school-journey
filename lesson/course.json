@@ -2,12 +2,14 @@
   "views": [
     {
       "key": "main",
-      "entry": "jan-2027/activity.js",
-      "className": "",
-      "markup": "<div id=\"root\"></div>",
+      "className": "w3 route",
+      "markup": "<div id=\"studio\"></div><dialog id=\"sheet\"></dialog><div id=\"toast\" role=\"status\" aria-live=\"polite\" hidden></div><div id=\"paper\"></div>",
+      "entry": "week-three/src/route/main.js",
       "styles": [
-        "jan-2027/activity.css"
-      ]
+        "week-three/src/shared/base.css",
+        "week-three/src/route/app.css"
+      ],
+      "constants": "main.json"
     }
   ]
 }

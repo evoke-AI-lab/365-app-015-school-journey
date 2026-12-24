@@ -1,8 +1,8 @@
 # 015　上學路線 / The Journey to School
 
-把步行、等候和轉乘放入同一趟旅程，比較不同返校路線，另存實地試路紀錄。
+在香港七個街區的立體行人路網比較上學和接送路線。調整步速及等候，實地試走後把兩份紀錄交給家人。
 
-Compare walking, waiting and transfers along alternative journeys to school, then take a field check sheet with you.
+Compare school walks across seven local 3D neighbourhoods. Check paths, change waiting times and carry two field trials home.
 
 ## 使用方法
 
@@ -36,7 +36,7 @@ The language of the portal navigation follows the signed-in user or browser. The
 
 The learning activities are source modules, mounted directly on this Next.js page. Edit the entries below, run `pnpm lesson` and reload during development. Do not edit `public/work`. Keep the registered slug fixed. Check public access to `repoUrl` before portal registration. Clear media separately before redistribution.
 
-- `main` → `lesson/jan-2027/activity.js`
+- `main` → `lesson/week-three/src/route/main.js`
 
 ## Source
 
