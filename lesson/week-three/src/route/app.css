@@ -1,0 +1,608 @@
+body.w3.route {
+  --accent: #006758;
+  --paper: #edf3f1;
+  --line: #d4e0dd;
+  --ink: #112e39;
+  --sub: #53696e;
+  --soft: #d9f1e7;
+}
+.route .titleRow.journeyTitle {
+  margin-top: 0;
+}
+.route button.district {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: 0.02em;
+}
+.route .district svg:first-child {
+  color: var(--accent);
+}
+.journeyTitle .row .note {
+  font-size: 14px;
+}
+.w3 .cityPanel {
+  overflow: hidden;
+}
+.cityStage {
+  position: relative;
+  background: #122f40;
+  color: white;
+  isolation: isolate;
+}
+#city {
+  width: 100%;
+  height: clamp(390px, 52vh, 650px);
+  cursor: grab;
+  touch-action: none;
+}
+#city:active {
+  cursor: grabbing;
+}
+.mapBar {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  align-items: center;
+}
+.mapBar > * {
+  pointer-events: auto;
+}
+.mapBar .seg {
+  background: #092030da;
+  border: 1px solid #a5d0e63b;
+  backdrop-filter: blur(10px);
+}
+.w3 .mapBar .seg button {
+  color: #f9ffff;
+}
+.w3 .mapBar .seg button[aria-pressed='true'] {
+  background: #d8f4ed;
+  color: #113a41;
+}
+.mapTools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.w3 .mapTools .square {
+  background: #08202edc;
+  box-shadow: none;
+  border: 1px solid #aed2e33b;
+  color: white;
+}
+.placeHint,
+.mapHint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 22px;
+  padding: 6px 12px;
+  bottom: 13px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: #061f30ca;
+  color: #e7fffd;
+  pointer-events: none;
+}
+.placeHint {
+  top: 78px;
+  bottom: auto;
+  z-index: 1;
+  background: #ffeaa9;
+  color: #13333e;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 18px;
+  gap: 4px;
+  font-size: 15px;
+}
+.route .scrubber {
+  padding: 15px 19px;
+}
+.scrubber .row {
+  gap: 18px;
+  margin: 5px 0;
+}
+.scrubber button.square {
+  border-radius: 50%;
+}
+#road {
+  font-size: 15px;
+}
+#distance {
+  white-space: nowrap;
+}
+.altTrack {
+  position: relative;
+  min-width: 0;
+}
+#elevation {
+  width: 100%;
+  height: 57px;
+}
+.w3 #progress {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: ew-resize;
+  opacity: 0;
+}
+.altTrack:focus-within {
+  outline: 3px solid var(--accent);
+}
+.elevationKey {
+  display: flex;
+  color: var(--sub);
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-top: 9px;
+}
+.elevationKey span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.elevationKey span:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #087468;
+  border-radius: 3px;
+}
+.elevationKey span:first-child:before {
+  content: '↗';
+  line-height: 9px;
+  background: none;
+}
+.elevationKey span:nth-child(3):before {
+  background: #ecaa42;
+}
+.elevationKey span:nth-child(4):before {
+  background: #bbc7cd;
+}
+.w3 .mapStack {
+  gap: 7px;
+}
+.w3 .cityNote {
+  font-size: 11px;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+}
+.choice0 {
+  --leg: #006958;
+  --tint: #e1f7ef;
+  --crown: #128575;
+}
+.choice1 {
+  --leg: #9c481a;
+  --tint: #fff1e3;
+  --crown: #c2672d;
+}
+.pathOption {
+  position: relative;
+}
+.w3 .pathBody {
+  display: grid;
+  justify-content: stretch;
+  gap: 8px;
+  padding: 13px;
+  text-align: left;
+  width: 100%;
+  min-height: 113px;
+  border-radius: 15px;
+}
+.w3 .pathBody[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--crown);
+  box-shadow: inset 0 0 0 0.6px var(--crown);
+}
+.w3 .letter {
+  display: inline-grid;
+  place-items: center;
+  background: var(--leg);
+  color: #fff;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  font: 720 15px var(--mono);
+  flex: none;
+}
+.pathBody .from {
+  font-size: 12px;
+  color: var(--sub);
+}
+.bigTime {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  font-weight: 770;
+  color: var(--leg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pathName {
+  font-size: 17px;
+  color: var(--leg);
+  padding-right: 31px;
+}
+.pathBody .note {
+  font-size: 13px;
+  padding-right: 26px;
+}
+.w3 .pathOption .editRoute {
+  position: absolute;
+  right: 5px;
+  bottom: 6px;
+  color: var(--leg);
+  border-color: color-mix(in srgb, var(--leg) 20%, transparent);
+  border-radius: 14px;
+}
+.w3 .switch {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  border: none;
+  padding: 4px 1px;
+  width: 100%;
+}
+.w3 .switch span {
+  margin-right: auto;
+}
+.switch i {
+  width: 38px;
+  height: 23px;
+  border-radius: 30px;
+  background: #d2dcdb;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  flex: none;
+}
+.switch i:after {
+  content: '';
+  background: white;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0002;
+  transition: transform 0.16s;
+}
+.switch[aria-pressed='true'] i {
+  background: var(--accent);
+}
+.switch[aria-pressed='true'] i:after {
+  transform: translateX(15px);
+}
+.switch[aria-pressed='true'] {
+  color: var(--accent);
+}
+.timeNote {
+  font-size: 13px;
+  background: var(--dim);
+  border-radius: 11px;
+  padding: 10px;
+  text-align: center;
+}
+.route .planner {
+  gap: 11px;
+}
+.route .routeDetail {
+  margin-top: 17px;
+  display: grid;
+  gap: 12px;
+}
+.route .checkpoints {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.route .checkpoints:empty {
+  display: none;
+}
+.route .areaList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.route .areaList button {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  padding: 15px;
+}
+.areaList strong {
+  font-size: 18px;
+}
+.areaList small,
+.schools small {
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--sub);
+}
+.schools {
+  display: grid;
+  gap: 8px;
+  max-height: 44dvh;
+  overflow: auto;
+}
+.schools button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  justify-content: stretch;
+  align-items: center;
+  text-align: left;
+}
+.schools span {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 9px;
+  padding: 6px;
+  font-size: 12px;
+}
+.route .watch {
+  background: #113446;
+  color: white;
+  padding: 21px;
+  border-radius: 18px;
+  text-align: center;
+}
+.route .watch .note {
+  color: #c6d8de;
+}
+.route .watch .actions {
+  justify-content: center;
+}
+.route .watch .actions button {
+  color: #153d3c;
+}
+.route .watch .actions .solid {
+  background: #62f0c8;
+}
+.route .watch .actions .ghost {
+  color: white;
+}
+#digits {
+  font-size: clamp(44px, 7vw, 92px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+#waitStat {
+  margin-top: 12px;
+  color: #f6c591;
+}
+.loggedTime {
+  font-size: 32px;
+  color: var(--accent);
+}
+.measurements {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.measurements > div {
+  display: grid;
+  gap: 5px;
+  background: var(--tint);
+  border-radius: 13px;
+  padding: 15px;
+}
+.measurements b {
+  font-size: clamp(19px, 2.1vw, 28px);
+  color: var(--leg);
+}
+.familyNote {
+  margin: 16px 0;
+}
+.trialEntry {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+@media (min-width: 961px) {
+  .routeLayout > .mapStack,
+  .route .planner {
+    align-self: stretch;
+  }
+  .mapStack {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .cityPanel {
+    display: flex;
+    flex-direction: column;
+  }
+  .cityStage {
+    flex: 1;
+    min-height: 410px;
+  }
+  #city {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .route .planner {
+    align-content: space-between;
+    min-height: clamp(564px, 68vh, 750px);
+  }
+}
+@media (max-width: 960px) and (min-width: 621px) {
+  .route .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .route .tweaks {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+  }
+  .route .routeLayout {
+    gap: 10px;
+  }
+  #city {
+    height: clamp(342px, 43vh, 550px);
+  }
+  .route .journeyTitle .row .note {
+    font-size: 13px;
+  }
+}
+@media (max-width: 620px) {
+  .journeyTitle .row .note {
+    display: none;
+  }
+  .route .titleRow.journeyTitle {
+    margin-bottom: 10px;
+  }
+  #city {
+    height: clamp(286px, 40svh, 440px);
+  }
+  .mapBar {
+    top: 9px;
+    left: 9px;
+    right: 9px;
+  }
+  .w3 .mapBar button.square {
+    height: 39px;
+    min-width: 38px;
+  }
+  .w3 .mapBar .seg {
+    padding: 2px;
+  }
+  .w3 .mapBar .seg button {
+    gap: 4px;
+    font-size: 13px;
+    padding: 7px;
+  }
+  .mapHint {
+    font-size: 10px;
+    padding: 5px 8px;
+    bottom: 12px;
+  }
+  .route .scrubber {
+    padding: 12px 14px;
+  }
+  .route .elevationKey {
+    gap: 4px 11px;
+    font-size: 11px;
+    margin-top: 5px;
+  }
+  .scrubber .row {
+    gap: 10px;
+  }
+  #elevation {
+    height: 42px;
+  }
+  .route .cityNote {
+    font-size: 10px;
+  }
+  .route .planner {
+    gap: 8px;
+    padding: 13px;
+  }
+  .route .summaries {
+    grid-template-columns: 1fr;
+  }
+  .w3 .pathBody {
+    padding: 10px 12px;
+    gap: 5px;
+    min-height: 96px;
+  }
+  .w3 .pathName {
+    font-size: 16px;
+  }
+  .trialEntry {
+    gap: 7px;
+  }
+  .route .watch {
+    padding: 18px 8px;
+  }
+}
+@media (max-width: 390px) {
+  .mapBar svg {
+    width: 16px;
+  }
+  .w3 .mapBar .seg button svg {
+    display: none;
+  }
+  .w3 .mapBar .seg button {
+    padding: 6px 9px;
+  }
+}
+
+.quests {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.w3 .quests button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  text-align: left;
+  padding: 16px;
+}
+.quests button b {
+  color: var(--accent);
+}
+.quests button svg {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.simGrid {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr;
+  background: var(--soft);
+  border-radius: 13px;
+  padding: 15px;
+  gap: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.simGrid strong {
+  color: var(--accent);
+}
+.w3 .delta {
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 9px 10px;
+  line-height: 1.45;
+}
+.w3 .planner:has(.delta) {
+  gap: 7px;
+}
+@media (max-width: 760px) {
+  .journeyTitle .row .note {
+    display: none;
+  }
+  .route .journeyTitle > .actions {
+    gap: 5px;
+  }
+  .route .journeyTitle button:not(.district) {
+    font-size: 13px;
+    padding: 7px;
+    gap: 5px;
+  }
+}
+@media (max-width: 409px) {
+  .route .journeyTitle .ghost svg,
+  .route .district svg:first-child {
+    display: none;
+  }
+}

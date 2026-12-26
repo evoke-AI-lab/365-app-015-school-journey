@@ -1,14 +1,35 @@
 {
-  "slug": "demo",
-  "name": { "zh-HK": "示範 App", "en": "Demo app" },
-  "tagline": { "zh-HK": "輸入一段文字，AI 逐字回應", "en": "Type something and the AI answers as it writes" },
-  "description": { "zh-HK": "365 App 範本的示範頁。", "en": "The demo page of the 365 app template." },
-  "audiences": ["teacher"],
-  "subjects": ["cross"],
-  "levels": ["primary", "secondary"],
-  "usesAi": true,
+  "slug": "school-journey",
+  "name": {
+    "zh-HK": "上學路線",
+    "en": "The Journey to School"
+  },
+  "tagline": {
+    "zh-HK": "少走一段樓梯，要多走多遠？",
+    "en": "How much further is the way without stairs?"
+  },
+  "description": {
+    "zh-HK": "在香港七個街區的立體行人路網比較上學和接送路線。調整步速及等候，實地試走後把兩份紀錄交給家人。",
+    "en": "Compare school walks across seven local 3D neighbourhoods. Check paths, change waiting times and carry two field trials home."
+  },
+  "audiences": [
+    "teacher",
+    "student"
+  ],
+  "subjects": [
+    "cross",
+    "stem"
+  ],
+  "levels": [
+    "primary",
+    "secondary"
+  ],
+  "usesAi": false,
   "licence": "MIT",
-  "repoUrl": "https://github.com/evoke-AI-lab/365-app-template",
-  "author": "StarlingMind",
-  "screenshots": []
+  "repoUrl": "https://github.com/evoke-AI-lab/365-app-015-school-journey",
+  "author": "DD365",
+  "screenshots": [
+    "https://raw.githubusercontent.com/evoke-AI-lab/365-app-015-school-journey/main/catalogue/preview.webp"
+  ],
+  "icon": "https://raw.githubusercontent.com/evoke-AI-lab/365-app-015-school-journey/main/catalogue/icon.png"
 }
