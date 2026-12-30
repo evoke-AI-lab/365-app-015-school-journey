@@ -1,1041 +1,627 @@
-// icons: Route MapPin MapPinned Navigation Building2 Search Timer Footprints School Bus TrainFront CloudRain ArrowLeftRight Map Layers3 Sunrise ArrowUpRight UsersRound Milestone ArrowDownToLine Umbrella Pin Clock3 ListChecks PersonStanding NotebookTabs ChartNoAxesCombined Waypoints SignpostBig ArrowUpDown Ban
-import { unzlibSync, strFromU8 } from 'fflate'
-import { quest, study, missions } from './lab.js'
-import packed from '../../data/routes.deflate'
-import {
-  $,
-  $$,
-  btn,
-  ib,
-  icon,
-  segments,
-  select,
-  chosen,
-  esc,
-  tx,
-  en,
-  run,
-  show,
-  output,
-  modal,
-  dismiss,
-  toast,
-  page,
-  cleanup,
-  resize,
-  listen,
-  clamp,
-} from '../shared/ui.js'
-import { fit, poster, surface, coords, box, text } from '../shared/art.js'
-import { compile, calculate, along, project, validate, trialKey, options } from './model.js'
-import { paint, profile, trace, colors } from './map.js'
-const db = JSON.parse(strFromU8(unzlibSync(Uint8Array.from(atob(packed), (c) => c.charCodeAt(0)))))
-const credits = '© 香港特別行政區政府 地政總署、教育局 · CSDI / DATA.GOV.HK · 2026-12-24'
-const start = () => project(db, 'wai')
-const camera = () => ({ zoom: 1, flat: false, angle: 0.87, panX: 0, panY: 0, detail: 'city', coarse: false })
-let before
-let state = start(),
-  view = camera(),
-  area,
-  graph,
-  paths,
-  placing = '',
-  progress = 0
-let stopwatch = { running: false, elapsed: 0, wait: 0, now: 0 },
-  waiting = false,
-  trial = {},
-  trialFor = ''
-// One-time handoff of the two public switches in the weekly preview.
-const preview = new URLSearchParams(location.hash.slice(1))
-if (preview.get('lift') === 'off') state.options.bypass = true
-if (preview.get('stairs') === 'avoid') state.options.noStairs = true
-const letters = ['A', 'B'],
-  round = Math.round
-const plans = () => [0, 1]
-const active = () => state.pair[state.focus]
-const observed = (i) => state.trials.filter((t) => t.key === trialKey(state, i))
-const median = (arr) => {
-  const sorted = arr.map((t) => t.seconds).sort((a, b) => a - b)
-  if (!sorted.length) return null
-  const i = (sorted.length - 1) / 2
-  return round((sorted[Math.floor(i)] + sorted[Math.ceil(i)]) / 2)
+import { $, $$, btn, ib, icon, esc, run, show, modal, dismiss, toast, page, cleanup, listen, clamp, touchWork, reduced, title } from '../shared/ui.js'
+import { goods, shelves, orders, departments, begin, assess, validate, nextOrder, count, money, pack, price, edit, submit, verify } from './shop-model.js'
+import { shopText as t, lang, local, titleOf, skuLine, heading, request, relative, deal, issueText, fieldName, advice, formula, evidence, num } from './words.js'
+import { store, hand, belt, carry } from './store.js'
+import { avatar, thumb } from './pack-art.js'
+import { shoppingCard } from './receipt.js'
+import {newWalk,mountWalking,mapMarkup} from './walk-controls.js'
+import {freeCount,offerTag} from './sale-labels.js'
+import {supply,copies,faceCopies,available,lookUp} from './stock-layout.js'
+import {canPay,desk,facingShelf} from './market-layout.js'
+let state=begin()
+const order=()=>orders[state.index]
+let view=newWalk(), expanded=false, inspectQty=1, examined='', spin=0, activeField='', warning=null, openReceipt=null
+let chosenSlot, closeCells=[], walker, updateHand=()=>{}
+const skin=g=>`<img class="shop-thumbnail" src="${thumb(g,lang())}" alt="">`
+const action=(act,label,glyph='',cls='',attrs='')=>btn(act,label,glyph,'shop-btn '+cls,attrs)
+const focusControl=()=>ib('stretch',expanded?t('showToolbar'):t('enlargeGame'),expanded?'Minimize':'Maximize','shop-expand',`aria-pressed="${expanded}"`)
+function orderMenuButton(){
+  return `<button type="button" class="shop-switch" data-act="orders" aria-haspopup="dialog"><span class="shop-round">${num(state.index)}<small> / ${orders.length}</small></span><b>${local(order().title)}</b>${state.index===0&&!state.receipts.length?`<small class="offer-flag">${t('promoEntry')}</small>`:''}${icon('ChevronDown',18)}</button>`
 }
-const measured = (i) => median(observed(i))
-const duration = (sec) =>
-  sec == null
-    ? '—'
-    : en()
-      ? Math.floor(sec / 60) + 'm ' + round(sec % 60) + 's'
-      : Math.floor(sec / 60) + ' 分 ' + round(sec % 60) + ' 秒'
-const minutes = (sec) =>
-  sec == null ? '—' : Math.floor(sec / 60) + ':' + String(round(sec % 60)).padStart(2, '0')
-const meters = (m) => round(m) + tx("k9ab462128039")
-const legName = (i = state.focus) => db.schools[state.manual[i] ?? state.pair[i].school][0]
-const modes = () => [
-  tx("kc049bef094db"),
-  tx("k687b54c530a9"),
-  tx("k9240d843d599"),
-  tx("k4b7fea5d0f58"),
-  tx("kf558f1c3efa2"),
-]
-const reasons = () => [
-  tx("kc3342d40abe0"),
-  tx("k73e03633b119"),
-  tx("k80f0921aad81"),
-  tx("kf792b704fcd8"),
-  tx("k93eea687491c"),
-  tx("k42f17f5a5acd"),
-]
-const weathers = () => [tx("k79bb37372a7c"), tx("kbe1425175635"), tx("k42f17f5a5acd")]
-function origin(i) {
-  if (state.manual[i] != null) return modes()[state.meeting[i]]
-  const b = state.pair[i],
-    p = area.starts.find((a) => a[1] === b.from)
-  return p ? p[0] + tx("k37c16e5edf3d") : tx("k882ab6cf8060")
+function requests(result){
+  return `<div class="shop-needs" id="needs">${result.progress.map(({need,n,wrong,done},index)=>{
+    const text=request(need), g=goods[need.id]
+    return `<button type="button" class="shop-need ${done?'met':wrong?'wrong':''}" data-act="need:${index}" data-target="${view.want===index&&view.target===g.aisle}" data-section="${g.aisle}" aria-label="${esc(relative(need)+' · '+text+' × '+need.count+' · '+local(departments[g.aisle]))}">
+      ${avatar(need.who)}<span><b>${relative(need)}<small class="step-bay" style="color:${departments[g.aisle][2]}">0${g.aisle===4?4:g.aisle+1}</small></b><span>${text}</span></span>
+      <i>${done?icon('Check',16):wrong?'!':n+'/'+need.count}</i>
+    </button>`
+  }).join('')}</div>`
 }
-function compute() {
-  if (!area || area.key !== state.key) {
-    area = db.areas.find((a) => a.key === state.key)
-    graph = compile(area)
+function shopping(result){
+  if(view.zoom>=0){
+    const row=result.progress[view.want]
+    const progress=row?t(row.n>row.need.count?'shelfOver':'onShelfProgress',row.n,row.need.count,row.need.count-row.n):''
+    return `<section id="shelfClose" data-aisle="${view.zoom}" class="shop-floor" aria-label="${local(departments[view.zoom])}">
+      <canvas id="storeArt" aria-hidden="true"></canvas>
+      <div class="shop-wish">
+        ${row?`${avatar(row.need.who)}<span><b>${relative(row.need)} <small>${progress}</small></b><span>${request(row.need)}</span></span>`:result.issues.length?issueText(result.issues[0],state):t('allFound')}
+      </div>
+      <div class="shop-sections" role="group" aria-label="${t('findPacking')}">
+        ${view.zoom===4?`<p class="shop-fruit-tip">${t('pickFruit')}</p>`:[0,1,2].map(k=>{
+          const items=shelves[view.zoom].slice(k*6,k*6+6)
+          return `<button type="button" data-act="group:${k}" aria-pressed="${view.group===k}"><span>${local(items[0].name)}</span><span>${local(items[3].name)}</span></button>`
+        }).join('')}
+      </div>
+      <div id="goods" role="group" aria-label="${t('tapAnItemToInspect')}">
+        ${shelves[view.zoom].slice(view.group*6,view.group*6+6).map(g=>`<button type="button" data-act="item:${g.id}" data-product="${g.id}" aria-label="${esc(t('pickUp')+' '+skuLine(g)+' · '+money(g.cents)+' '+deal(g))}"></button>`).join('')}
+      </div>
+      ${action('leave',t('exitShelf'),'ArrowLeft','solid','id="leaveShelf"')}
+      <div class="shop-status" role="status" aria-live="polite"></div>
+    </section>`
   }
-  paths = state.pair.map((l, i) => (state.manual[i] === null ? calculate(graph, l, state.options) : null))
-}
-function resetCamera() {
-  view = camera()
-  progress = 0
-  placing = ''
-}
-function update(tab = page()) {
-  before = null
-  resetCamera()
-  show(tab)
-}
-function model() {
-  return {
-    area,
-    graph,
-    paths,
-    schools: db.schools,
-    focus: state.focus,
-    pair: state.pair,
-    manual: state.manual,
-  }
-}
-const titleOf = (k) =>
-  ({
-    2: tx("k9148ebe59ba9"),
-    4: tx("k1dfa1cffa2f2"),
-    8: tx("kc1e9684abf5f"),
-    10: tx("kf05d635b0435"),
-    11: tx("kd98c989d88fa"),
-    12: tx("kd7595cfcfee7"),
-    13: tx("kd59c3e60d226"),
-    30: tx("kd753952a1dd2"),
-    31: tx("k3290dcbfc13f"),
-    32: tx("ke45383da5050"),
-    33: tx("ke45383da5050"),
-  })[k] || tx("k0b61ab9f4a90")
-function help() {
-  return {
-    intro: tx("ka419522e1d92"),
-    steps: [
-      [
-        tx("k58e7b9294c67"),
-        tx("k122f582d111a"),
-      ],
-      [
-        tx("kad60471a5234"),
-        tx("k2ed63f1c9d26"),
-      ],
-      [
-        tx("kb839d4d975bc"),
-        tx("ke7370903f29a"),
-      ],
-    ],
-    extra: `<details><summary>${tx("k2629458e64ca")}</summary><p>${method()}</p><p>${tx("ke31c9f6c3149")}</p></details>`,
-    limit: tx("k55db87a5f8fe"),
-    sources: [
-      [
-        '地政總署 · 三維行人道路網',
-        'https://data.gov.hk/tc-data/dataset/hk-landsd-openmap-3d-pedestrian-network',
-      ],
-      ['地政總署 · 建築物', 'https://data.gov.hk/tc-data/dataset/hk-landsd-openmap-landsd-building'],
-      [
-        '教育局 · 學校位置及資料',
-        'https://data.gov.hk/tc-data/dataset/hk-edb-schinfo-school-location-and-information',
-      ],
-      ['DATA.GOV.HK · 使用條款', 'https://data.gov.hk/tc/terms-and-conditions'],
-    ],
-    credit: credits,
-  }
-}
-function method() {
-  const { speed, signal, lift } = state.options
-  return en()
-    ? `We compare directed edges in this extract at ${speed} m/min, adding ${signal} s per run of signals and ${lift} s per run of lifts. We assume stairs take 1.65× and ramps 1.1× as long. Rain mode penalises open or unknown links by three extra walking times when searching only. Building heights are compressed and paths drawn above them. These are editable assumptions.`
-    : `只在所選街區沿通道方向搜尋。每分鐘走 ${speed} 米，每組相連交通燈加 ${signal} 秒、升降機加 ${lift} 秒。樓梯及斜道分別用平路時間的 1.65 及 1.1 倍估算。偏好有蓋路段時，搜尋過程會把露天及未分類路段的平路時間另加三倍作比較，顯示的時間不加此權重。建築物高度經壓縮，路線繪於上層。以上均為比較假設。`
-}
-function stats(i) {
-  const r = paths[i],
-    b = state.pair[i],
-    manual = state.manual[i] !== null
-  const stats = manual
-    ? tx("k4729205beb6e")
-    : !r
-      ? tx("kf90b4236ef19")
-      : meters(r.distance) +
-        '　' +
-        r.steps +
-        tx("kf342b1c0c728") +
-        '　' +
-        r.lifts +
-        tx("kd9f4608645e0")
-  return `<div class="pathOption choice${i} ${i === state.focus ? 'active' : ''}">
- <button type="button" data-act="focus:${i}" ${chosen(i === state.focus)} class="pathBody">
- <span class="between"><span class="row"><b class="letter">${letters[i]}</b><span class="from">${b.reverse ? tx("kb471b85a80d5") : tx("kef6177a2181f")} · ${esc(origin(i))}</span></span>
- <strong class="bigTime">${manual ? minutes(measured(i)) : r ? minutes(round(r.time)) : '—'}</strong></span>
- <span class="pathName">${esc(legName(i))}</span><span class="note">${stats}</span>
- </button>${ib('edit:' + i, tx("kf4d7ef27cf93") + ' ' + letters[i], 'SlidersHorizontal', 'editRoute ghost')}
- </div>`
-}
-function toggle(k, word, ic) {
-  return `<button data-act="toggle:${k}" class="switch" ${chosen(state.options[k])} type="button">${icon(ic, 17)}<span>${word}</span><i></i></button>`
-}
-const segmentChoices = () => [
-  ['from', tx("k7d595e71164a"), 'MapPin'],
-  ['to', tx("k5eba6f79c706"), 'School'],
-  ['via', tx("kf2ac0cce70a0"), 'Waypoints'],
-]
-function delta(i) {
-  const x = paths[i],
-    r = before?.[i]
-  if (!r || !x) return ''
-  const dif = [
-    round(x.distance) - round(r.distance),
-    round(x.time) - round(r.time),
-    round(x.open) - round(r.open),
-  ]
-  const sign = (x) => (x > 0 ? '+' + x : String(x))
-  return (
-    '<div class="delta" aria-live="polite">' +
-    letters[i] +
-    ' · ' +
-    (dif.every((n) => n === 0)
-      ? tx("kb20842154e00")
-      : tx("k74f343f53e70") +
-        '　' +
-        sign(dif[0]) +
-        ' m　' +
-        sign(dif[1]) +
-        ' s　' +
-        tx("k183d0b7a2226") +
-        sign(dif[2]) +
-        ' m') +
-    '</div>'
-  )
-}
-function comparison() {
-  const i = state.focus,
-    r = paths[i],
-    b = active(),
-    letter = letters[i],
-    opts = state.options
-  const allManual = state.manual.every((v) => v !== null)
-  const contact = db.schools[b.school]
-  const drift = Math.hypot(
-    contact[5] - area.center[0] - graph.points[b.to][0],
-    contact[6] - area.center[1] - graph.points[b.to][1],
-  )
-  return `<div class="titleRow journeyTitle">
- <div class="row"><button type="button" class="district" data-act="district">${icon('MapPin', 23)}${en() ? area.en : area.name}${icon('ChevronDown', 19)}</button>
- <span class="note">${tx("kb4fe45d7840d")}</span></div>
- <div class="actions">${btn('quest', tx("kab4566768514"), 'UsersRound', 'ghost')}${btn('search', tx("k496f917feba6"), 'Search', 'findSchool')}</div></div>
- <div class="split routeLayout"><div class="stack mapStack">
- <section class="panel cityPanel">
- <div class="cityStage">
- <canvas id="city" tabindex="0" aria-label="${tx("kf652a73fbe9f")}"></canvas>
- <div class="mapBar">${segments(
-   'mode',
-   [
-     ['map', tx("kcd08fecb6050"), 'Map'],
-     ['3d', tx("k8c3035ed021f"), 'Layers3'],
-   ],
-   view.flat ? 'map' : '3d',
- )}
- <div class="mapTools">${ib('zoom:in', tx("kac62d875476d"), 'Plus', 'glass')}${ib('zoom:out', tx("kbc5d648cf04c"), 'Minus', 'glass')}${ib('recenter', tx("k746540966b68"), 'RotateCcw', 'glass')}</div></div>
- ${placing ? `<div class="placeHint">${tx("k1998a205aae0")} ${letter} · ${segmentChoices().find((v) => v[0] === placing)[1]} ${ib('finishPlace', tx("k1800e4dbf3b7"), 'X', 'ghost')}</div>` : ''}
- <div class="mapHint">${allManual ? tx("kd3d396dc16b0") : view.flat ? tx("k285baa853181") : tx("k4351d58476e2")}</div>
- </div>
- ${
-   r
-     ? `<div class="scrubber">
- <div class="between"><strong id="road"></strong><span id="distance" class="note num"></span></div>
- <div class="row">${ib('play', tx("kc242f47ac9c3"), 'Play', 'solid')}<div class="grow altTrack"><canvas id="elevation" aria-hidden="true"></canvas><input id="progress" type="range" min="0" max="1000" step="1" value="${round(progress * 1000)}" aria-label="${tx("kdeca84fd002e")}"></div></div>
- <div class="elevationKey"><span>${tx("kf66c6e814cfa")} ${meters(r.ascent)}</span><span>${tx("k6089f671c361")} ${meters(r.covered)}</span><span>${tx("ka2a9a9211559")} ${meters(r.open)}</span><span>${tx("k47dd30574985")} ${meters(r.unknown)}</span></div>
- </div>`
-     : `<div class="pad warning">${icon('Info')}${state.manual[i] !== null ? tx("kceb026253e36") : tx("k0d87532d342a")}</div>`
- }
- </section>
- <div class="cityNote note">${credits}</div>
- </div><aside class="stack panel pad planner">
- <div class="between"><h3>${tx("kaaf97957e4da")}</h3>${btn('tune', tx("kce5bf65a2d7a"), 'SlidersHorizontal', 'ghost small')}</div>
- <div class="choices">${plans().map(stats).join('')}</div>
- <div class="tweaks">${toggle('noStairs', tx("k39e159c2b38b"), 'Footprints')}${toggle('rain', tx("kbc1b2d7a0582"), 'Umbrella')}${toggle('bypass', tx("k61706b883f1d"), 'Ban')}</div>
- ${delta(i)}<div class="timeNote">${r ? tx("k506b314f9b37") + ' ' + duration(round(r.time)) + ' · ' + tx("kb2e0d140b4d2") + ' ' + duration(round(r.wait)) : tx("k54846a4b2536")}</div>
- ${btn('trial:' + i, tx("k88ad0a0ad4ad") + '  ' + letter, 'Timer', 'solid stretch')}
- </aside></div>
- <section class="panel pad routeDetail">
- <div class="between"><h3>${letter}　${esc(legName(i))}</h3>${btn('edit:' + i, tx("ka6f175987c98"), 'MapPinned', 'small')}</div>
- ${
-   state.manual[i] === null
-     ? `<div class="actions placements">${segmentChoices()
-         .map(([k, l, g]) => btn('set:' + k, l, g, k === placing ? 'solid' : ''))
-         .join(
-           '',
-         )}${b.via != null ? btn('viaOff', tx("k7fecb74f19ac"), 'X', 'ghost') : ''}${btn('copy', tx("k2eb48addad05") + ' ' + letters[1 - i], 'ArrowRight', 'ghost')}</div>
- ${
-   r
-     ? `<div class="checkpoints">${r.changes.map((m, k) => btn('jump:' + k, titleOf(m.kind) + ' · ' + meters(m.at), '', 'small')).join('')}</div>
- <p>${esc((b.reverse ? r.streets.slice() : r.streets).join(' → ') || tx("kd2bd3dd383b8"))}</p>`
-     : ''
- }
- <p class="note">${tx("kb8525b4c833e")} ${meters(drift)} · ${tx("k469573b4804c")}</p>`
-     : `<p>${esc(db.schools[state.manual[i]][3])}</p>`
- }
- <p class="note">${r && (r.restricted || r.indoor || r.uncertain) ? tx("k951a6e307ad3") : ''}${tx("k680e1bc2254b")}</p></section>`
-}
-function edit(i) {
-  if (state.focus !== i) {
-    state.focus = i
-    progress = 0
-    show()
-  }
-  const b = active()
-  const settings = state.manual[i] === null
-  modal(
-    letters[i] + '　' + tx("kdd803c7082d3"),
-    `<div class="stack">
- ${select('origin', tx("k04d4ab7063f5"), settings ? [...area.starts.map(([s, v]) => [v, s + tx("k37c16e5edf3d")]), ...(area.starts.some((a) => a[1] === b.from) ? [] : [[b.from, tx("kd35256d32ed9")]])] : modes().map((s, v) => [v, s]), settings ? b.from : state.meeting[i])}
- ${
-   settings
-     ? select(
-         'target',
-         tx("kd872e7a52639"),
-         area.schools.map(([k]) => [k, db.schools[k][0] + ' · ' + db.schools[k][4]]),
-         b.school,
-       )
-     : '<strong>' + esc(legName(i)) + '</strong>'
- }
- ${select(
-   'dir',
-   tx("k867cad1e9a18"),
-   [
-     [0, tx("k244fd3b4debc")],
-     [1, tx("k54a63e43a8c5")],
-   ],
-   +b.reverse,
- )}
- <div class="actions">${btn('search', tx("k5747c9c7a3f2"), 'Search', 'ghost')}${settings ? '' : btn('auto', tx("kb7c90cee849e"), 'Map')}</div>
- <div class="warning">${icon('Info')}${tx("k577705a5ae19")}</div>
- ${btn('apply', tx("ka4c8f11ef867"), 'Check', 'solid')}</div>`,
-  )
-}
-function search() {
-  const regions = Array.from(new Set(db.schools.map((v) => v[2]))).sort((a, b) => a.localeCompare(b, 'zh-HK'))
-  modal(
-    tx("kef5dad1bdb61"),
-    `<div class="stack">
- <input id="query" data-first type="search" placeholder="${tx("ke279a7428005")}" aria-label="${tx("k29979f0cdbe4")}">
- <div class="pair">${select('region', tx("kd0bb7a624b1c"), [['', tx("kdd225622abee")], ...regions.map((t) => [t, t])], '')}${select(
-   'phase',
-   tx("k9731e1ed1bd4"),
-   [
-     ['', tx("k9194dffe6ada")],
-     ['P', tx("k95dd58b2889d")],
-     ['S', tx("kebbefdca2f15")],
-   ],
-   '',
- )}</div>
- <div class="between">${segments(
-   'desk',
-   [
-     [0, 'A'],
-     [1, 'B'],
-   ],
-   state.focus,
- )}<span id="found" class="note"></span></div>
- <p class="note">${tx("k48dc9be7efbc")}</p>
- <div class="schools" id="results"></div>
- </div>`,
-    true,
-  )
-
-  const previews = new Map(db.areas.flatMap((a) => a.schools.map(([k]) => [k, a.key])))
-  function matches() {
-    const q = $('#query').value.trim().toLowerCase(),
-      r = $('#region').value,
-      p = $('#phase').value
-    const rows = db.schools
-      .map((s, k) => ({ s, k }))
-      .filter(
-        ({ s }) =>
-          (!p || s[4] === p) &&
-          (!r || s[2] === r) &&
-          (!q || [s[0], s[1], s[3]].join(' ').toLowerCase().includes(q)),
-      )
-      .sort((a, b) => Number(previews.has(b.k)) - Number(previews.has(a.k)))
-    $('#found').dataset.desk ??= String(state.focus)
-    $('#found').textContent = rows.length + tx("k81162263dfa2")
-    $('#results').innerHTML =
-      rows
-        .map(
-          ({ s, k }) =>
-            `<button type="button" data-act="school:${k}"><b>${esc(en() ? s[1] : s[0])} · ${s[4]}</b><small>${esc(s[3])}</small><span>${previews.has(k) ? tx("k55b2d53edaed") : tx("k55125e7d9205")}</span></button>`,
-        )
-        .join('') || '<p>' + tx("keb638459bca3") + '</p>'
-  }
-  for (const k of ['query', 'region', 'phase']) $('#' + k).oninput = matches
-  matches()
-}
-function tune() {
-  const o = state.options
-  modal(
-    tx("k703b8191ac97"),
-    `<div class="stack">${[
-      ['speed', tx("k04f570b60a79"), 30, 110],
-      ['signal', tx("kbf7f9a54f18a"), 0, 180],
-      ['lift', tx("kc48f7f9f02eb"), 0, 300],
-    ]
-      .map(
-        ([id, t, lo, hi]) =>
-          `<label><span class="between">${t}<b><output id="${id}Val">${o[id]}</output></b></span><input id="${id}" type="range" value="${o[id]}" min="${lo}" max="${hi}" step="5"></label>`,
-      )
-      .join('')}
- <label class="row"><input type="checkbox" id="strict" ${o.strict ? 'checked' : ''}>${tx("k0cfe4a67c64d")}</label>
- <p class="note">${method()}</p>
- <div class="actions">${btn('normal', tx("k969a8904ac2e"), 'RotateCcw', 'ghost')}${btn('tuned', tx("ke3ebd6170f94"), 'Check', 'solid')}</div></div>`,
-  )
-  for (const input of $$('#sheet input[type=range]'))
-    input.oninput = () => ($('#' + input.id + 'Val').textContent = input.value)
+  const done=result.progress.filter(x=>x.done).length
+  const hint=matchMedia('(pointer:coarse)').matches?t('walkStart'):t('walkKeys')
+  return `<section id="walking" aria-label="${t('label3dSupermarket')}" class="${view.walked?'experienced':''}">
+    <div id="walkCanvas" role="img" aria-label="${t('lookHere')}"></div>
+    <div class="walk-reticle" aria-hidden="true"></div>
+    <aside id="walkList" class="walk-list ${view.list?'':'folded'}">
+      <div class="shop-ticket-head">${orderMenuButton()}</div>
+      <button type="button" data-act="list" id="listSwitch" aria-expanded="${view.list}" aria-controls="needs">
+        <span>${t('familyList')} ${done}/${result.progress.length}</span>
+        <b>${t('budget')}${money(order().budget)}</b>${icon('ChevronDown',17)}
+      </button>
+      ${requests(result)}
+      ${state.index===0&&!count(state)&&!state.receipts.length?`<button type="button" data-act="deal-now" class="shop-feature">${icon('Ticket',18)}${t('discoverDeal')}${icon('ChevronRight',15)}</button>`:''}
+    </aside>
+    <div class="walk-controls">
+      <button id="walkGuide" aria-describedby="walkTarget walkDistance" data-act="map" type="button" aria-label="${t(view.map?'hideMap':'showMap')}" aria-expanded="${view.map}">
+        <i id="walkArrow"><svg viewBox="0 0 32 32" fill="currentColor" width="24" height="24" aria-hidden="true"><path d="M16 1L30 30L16 24L2 30Z"/></svg></i>
+        <span><b id="walkTarget" data-goal="${t('targetLabel')}"></b><small id="walkDistance"></small></span>
+      </button>
+      ${focusControl()}
+      <div id="walkMap" ${view.map?'':'hidden'}>${mapMarkup()}</div>
+    </div>
+    <button type="button" id="walkStick" aria-label="${t('walkControl')}">
+      <span class="stick-arrows" aria-hidden="true">${Array.from({length:4},(_,i)=>`<i style="transform:rotate(${90*i}deg)">${icon('ChevronRight',24)}</i>`).join('')}</span>
+      <span id="stickCap"></span>
+    </button>
+    <div class="walk-action">
+      <div id="walkHint" ${view.walked?'hidden':''}>${icon('Move',22)}${hint}</div>
+      <button type="button" id="walkerAct" hidden></button>
+    </div>
+    <button type="button" class="walk-carry" data-act="_tab:basket" aria-label="${t('openBasket')}">
+      <canvas id="carryArt" aria-hidden="true"></canvas>
+    </button>
+    <div class="shop-status" role="status" aria-live="polite"></div>
+  </section>`
 }
 
-function trialPage() {
-  const i = state.focus
-  if (trialFor !== trialKey(state, i)) {
-    trialFor = trialKey(state, i)
-    trial = { seconds: '', delay: 0, gate: false, reason: 0, weather: 0 }
-    waiting = false
-    stopwatch = { running: false, elapsed: 0, wait: 0, now: 0 }
-  }
-  const r = paths[i]
-  const opts = (a) => a.map((v, i) => [i, v])
-  return `<div class="titleRow"><h2>${tx("k73eb43ef7c46")}</h2>${segments(
-    'leg',
-    [
-      [0, 'A'],
-      [1, 'B'],
-    ],
-    i,
-  )}</div>
- <div class="split fieldLayout"><section class="panel pad stack">
- <div class="between"><div><span class="over">${letters[i]} · ${esc(origin(i))}</span><h3>${esc(legName())}</h3></div>${btn('switchMap', tx("kcc694ed5ec25"), 'Route', 'small')}</div>
- <div class="watch">
- <div class="note">${tx("ke01bf2b39941")}</div><div id="digits" class="num">00:00</div>
- <div class="actions">${btn('tick', tx("k25060893f426"), 'Play', 'solid')}${btn('waiting', tx("k81c7e27d6b2c"), 'Clock3', '', 'disabled')}${ib('zero', tx("k728659c085eb"), 'RotateCcw', 'ghost')}</div>
- <p id="waitStat"></p></div>
- <div class="warning">${icon('Info')}${tx("kc6305979912c")}</div>
- <div class="pair"><label class="field"><span>${tx("k8abeb37a0216")}</span><input type="number" id="elapsed" min="0.01" max="360" step="any" inputmode="decimal" placeholder="12.5" value="${esc(trial.seconds)}"></label>
- <label class="field"><span>${tx("k38593348fb27")}</span><input type="number" id="delay" min="0" max="360" step="any" inputmode="decimal" value="${esc(trial.delay)}"></label></div>
- <div class="pair">${select('weather', tx("ka3e7c7f11f3e"), opts(weathers()), trial.weather)}${select('reason', tx("kd3f89a99b2fc"), opts(reasons()), trial.reason)}</div>
- <label class="row"><input type="checkbox" id="gate" ${trial.gate ? 'checked' : ''}>${tx("k10d087dceff4")}</label>
- ${btn('submitTrial', tx("kca891b8c3f47"), 'Check', 'solid stretch')}</section>
- <aside class="stack">
- <section class="panel pad stack"><h3>${tx("k0e1ba4b0742e")}</h3><p>${esc(db.schools[state.manual[i] ?? active().school][3])}</p>
- <div class="note">${tx("k6ae93bec6967")}　${r ? duration(round(r.time)) : tx("k0d0a0dbfbf49")}</div>
- ${[tx("kbaaf0aa741d1"), tx("k3cec1a75cb9a"), tx("k3bca68526eb7")].map((v) => '<div class="row">' + icon('CircleHelp') + v + '</div>').join('')}
- </section><section class="panel pad stack"><h3>${tx("k5b856b90bace")}</h3>
- <strong class="loggedTime">${duration(measured(i))}</strong><span class="note">${observed(i).length} ${tx("kd5381a3aed73")}</span>${btn('_tab:family', tx("k260429caa92b"), 'UsersRound')}</section></aside></div>`
+function inspect(g,slot){
+  if(state.complete){show('checkout');return}
+  const stock=state.basket[g.id]||0
+  const max=supply-stock
+  chosenSlot=slot
+  inspectQty=Math.min(1,max)
+  examined=g.id
+  spin=.18
+  modal(titleOf(g),`<div class="shop-hand">
+    <div class="shop-pack" style="--pack:${g.light}">
+      <canvas id="inHand" role="img" aria-label="${esc(skuLine(g))}"></canvas>
+      ${ib('spin:-1',t('turnLeft'),'ChevronLeft')+ib('spin:1',t('turnRight'),'ChevronRight')}
+    </div>
+    <div class="shop-info">
+      <div class="shop-size"><b>${g.shape==='fruit'?t('eachFruit'):pack(g)}</b><strong>${money(g.cents)}</strong></div>
+      ${g.sale?`<p class="shop-promo">${g.free&&!g.pct?t('freeDealSoon'):deal(g,true)}</p>`:''}
+      ${g.free?`<p class="shop-free-count" id="shopBonus">${freeCount(g,stock+inspectQty,lang())||t('noStack')}</p>`:''}
+      <div class="shop-ticket-requests">${order().needs.filter(n=>goods[n.id].kind===g.kind).map(need=>`<p>${avatar(need.who)}<span>${relative(need)} · ${request(need)} × ${need.count}</span></p>`).join('')||`<p>${t('noOneRequestedThisType')}</p>`}</div>
+      <div class="shop-amount"><span>${t('quantity')}<small>${t(g.shape==='fruit'?'fruitRemaining':'savedOne',max)}</small>${stock?`<small>${t('alreadyInBasket')}${stock}</small>`:''}</span>
+      <div class="shop-stepper">${ib('quantity:-1',t('oneLess'),'Minus','','disabled')}<output id="handQty">${inspectQty}</output>${ib('quantity:1',t('oneMore'),'Plus','',max<2?'disabled':'')}</div></div>
+      ${action('add',max?t('addToBasket'):t('noStock'),'Basket','solid shop-wide',max?'data-first':'disabled')}
+    </div>
+  </div>`,true)
+  const canvas=$('#inHand')
+  updateHand=()=>hand(canvas,lang(),g,spin)
+  const stopPainting=paintOnResize(canvas,updateHand)
+  let start
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start={x:e.clientX,angle:spin}}
+  canvas.onpointermove=e=>{if(start){spin=start.angle+(e.clientX-start.x)/77;updateHand()}}
+  canvas.onlostpointercapture=()=>{start=null}
+  $('#sheet').addEventListener('close',stopPainting,{once:true})
 }
-function family() {
-  const a = measured(0),
-    b = measured(1)
-  return `<div class="titleRow"><h2>${tx("k4f334abbb0b9")}</h2>${btn('_save', tx("k89fa1b6c7de2"), 'FileDown')}</div>
- <div class="pair summaries">${plans()
-   .map((i) => {
-     const r = paths[i],
-       t = observed(i)
-     return `<section class="panel pad stack choice${i}"><div class="row"><b class="letter">${letters[i]}</b><h3>${esc(legName(i))}</h3></div><p>${esc(origin(i))} · ${state.pair[i].reverse ? tx("k2cecd8542fa0") : tx("k24e204c5f532")}</p>
- <div class="measurements"><div><small>${tx("k5790d587bcbc")}</small><b>${duration(r && round(r.time))}</b></div><div><small>${tx("ke79c83e13559")}</small><b>${duration(measured(i))}</b></div></div>
- <p class="note">${t.length} ${tx("kb22c4fb58f9d")} · ${t.some((v) => v.gate) ? tx("kf590a8b7fa08") : tx("k5bb04f4387f3")}</p>
- ${btn('trial:' + i, tx("k7398de3205ee") + ' ' + letters[i], 'Plus')}</section>`
-   })
-   .join('')}</div>
- <div class="familyNote warning">${icon('Info')}<p>${a && b ? (a === b ? tx("kdb9c564878ad") : letters[a < b ? 0 : 1] + ' ' + tx("k9900020fd654") + duration(Math.abs(a - b)) + '。') : tx("k4738676a44d5")} ${tx("k191e7261e605")}</p></div>
- <section class="panel pad stack"><div class="between"><h3>${tx("k269f0c71adae")} · ${state.trials.length}</h3>${btn('_export', tx("ka4f281e5210a"), 'Image', 'solid')}</div>
- ${state.trials.map((t, j) => `<div class="trialEntry"><div><b>${esc(db.schools[t.school][0])}</b><p class="note">${t.reverse ? tx("kb471b85a80d5") : tx("kef6177a2181f")} · ${weathers()[t.weather]} · ${reasons()[t.reason]} · ${t.gate ? tx("k176cac37ccb6") : tx("kbcc4b5771924")}</p></div><div><b>${duration(t.seconds)}</b><p class="note">${tx("kecf64ae47df9")} ${duration(t.delay)}</p></div>${ib('delete:' + j, tx("kb843472a7900"), 'Trash2', 'ghost')}</div>`).join('') || `<p class="note">${tx("kbf6631d6fafa")}</p>`}
- </section>`
+function flight(id){
+  if(reduced())return
+  const target=$('#carryArt')?.getBoundingClientRect()
+  const dest=target?.width?target:$('[data-act="_tab:basket"]')?.getBoundingClientRect()
+  if(!dest?.width)return
+  const image=document.createElement('img')
+  image.src=thumb(goods[id],lang())
+  image.alt=''
+  image.className='shop-flier'
+  $('#studio').append(image)
+  const dx=dest.x+dest.width*.5-innerWidth*.5,dy=dest.y+dest.height*.5-innerHeight*.5
+  const fly=image.animate([{transform:'rotate(-12deg) scale(1.5)'},{transform:`translate(${dx*.42}px,${dy*.48-70}px) rotate(12deg) scale(1.05)`},{transform:`translate(${dx}px,${dy}px) scale(.14)`,opacity:.5}],{duration:500,easing:'cubic-bezier(.32,.05,.42,.96)'})
+  fly.onfinish=()=>image.remove()
+  fly.oncancel=()=>image.remove()
 }
-function watch() {
-  const update = () => {
-    const now = Date.now()
-    if (stopwatch.running) {
-      const d = Math.max(0, now - stopwatch.now)
-      stopwatch.now = now
-      stopwatch.elapsed += d
-      if (waiting) stopwatch.wait += d
-    }
-    $('#digits').textContent = minutes(Math.floor(stopwatch.elapsed / 1000))
-    $('#waitStat').textContent = tx("k4eaecd20417f") + ' ' + minutes(Math.floor(stopwatch.wait / 1000))
+function menu(){
+  const stamps=state.receipts.map(r=>r.index),batch=state.index>=12?1:0
+  const title=i=>{
+    if(i<12)return [t('brands'),t('changeLabelLabel'),t('pairDeal'),t('unitPrice'),t('budgetLabelLabel'),t('allSkills')][i%6]
+    if(i===24)return t('takeFruit')
+    const items=orders[i].needs.map(n=>goods[n.id])
+    if(items.some(g=>g.free&&g.pct))return t('oneDealSkill')
+    return items.some(g=>g.free)?t('freeOffer'):t('discountSkill')
   }
-  const sync = () => {
-    const r = stopwatch.running
-    $('[data-act=tick]').innerHTML =
-      icon(r ? 'Pause' : 'Play') +
-      (r
-        ? tx("kf6154168cc6b")
-        : stopwatch.elapsed
-          ? tx("kee46ab7b757d")
-          : tx("k25060893f426"))
-    $('[data-act=waiting]').disabled = !r
-    $('[data-act=waiting]').innerHTML =
-      icon('Clock3') + (waiting ? tx("kb44ba21b172b") : tx("k81c7e27d6b2c"))
-    $('[data-act=waiting]').classList.toggle('tinted', waiting)
-    $('#elapsed').disabled = $('#delay').disabled = $('[data-act=submitTrial]').disabled = r
-    update()
-  }
-  function stop() {
-    update()
-    if (stopwatch.running) {
-      stopwatch.running = false
-      waiting = false
-      trial.seconds = $('#elapsed').value = (round(stopwatch.elapsed / 1000) / 60).toFixed(2)
-      trial.delay = $('#delay').value = (round(stopwatch.wait / 1000) / 60).toFixed(2)
-    }
-  }
-  listen($('[data-act=tick]'), 'click', () => {
-    if (stopwatch.running) stop()
-    else {
-      stopwatch.now = Date.now()
-      stopwatch.running = true
-    }
-    sync()
-  })
-  listen($('[data-act=waiting]'), 'click', () => {
-    update()
-    waiting = !waiting
-    sync()
-  })
-  listen($('[data-act=zero]'), 'click', () => {
-    waiting = false
-    stopwatch = { running: false, elapsed: 0, wait: 0, now: 0 }
-    trial.seconds = $('#elapsed').value = ''
-    trial.delay = $('#delay').value = '0'
-    sync()
-  })
-  for (const [id, v] of [
-    ['elapsed', 'seconds'],
-    ['delay', 'delay'],
-    ['reason', 'reason'],
-    ['weather', 'weather'],
-    ['gate', 'gate'],
-  ]) {
-    const el = $('#' + id)
-    listen(
-      el,
-      'input',
-      () => (trial[v] = id === 'gate' ? el.checked : el.tagName === 'SELECT' ? Number(el.value) : el.value),
-    )
-  }
-  const interval = setInterval(update, 250)
-  cleanup(() => {
-    clearInterval(interval)
-    if (stopwatch.running) {
-      const now = Date.now()
-      const dt = Math.max(0, now - stopwatch.now)
-      stopwatch.elapsed += dt
-      if (waiting) stopwatch.wait += dt
-      stopwatch.running = waiting = false
-      trial.seconds = (round(stopwatch.elapsed / 1000) / 60).toFixed(2)
-      trial.delay = (round(stopwatch.wait / 1000) / 60).toFixed(2)
-    }
-  })
-  sync()
+  const sections=[t('originalOrders'),t('newOffers')]
+  modal(t('familyOrders'),`<div class="shop-menu-head">${icon('Badge')} ${t('completed')} ${stamps.length} / ${orders.length}</div>
+    <div class="order-batch">${sections.map((s,k)=>`<button type="button" data-act="batch:${k}" aria-pressed="${batch===k}">${k?icon('Ticket',18):''}<span>${s} <small>${k?'13–25':'01–12'}</small></span></button>`).join('')}</div>
+    ${sections.map((_,k)=>`<div class="shop-levels" data-family="${k}" ${batch===k?'':'hidden'}>${orders.map((o,i)=>Number(i>=12)===k?`<button type="button" data-act="level:${i}" aria-pressed="${state.index===i}"><span class="shop-round">${num(i)}</span><span><b>${local(o.title)}</b><small>${money(o.budget)} · ${title(i)}</small></span>${stamps.includes(i)?icon('Badge',23):icon('ChevronRight',17)}</button>`:'').join('')}</div>`).join('')}
+    <div class="actions">${state.receipts.length?action('history',t('receiptBook'),'Ticket'):''}${action('repeat',t('replayThisOrder'),'RefreshCw')}</div>`,true)
 }
-function mapMount() {
-  const city = $('#city'),
-    elevation = $('#elevation'),
-    scrub = $('#progress')
-  const r = paths[state.focus],
-    play = $('[data-act=play]')
-  const base = surface(1, 1)
-  let m,
-    drag,
-    raf = 0,
-    updating = 0,
-    playing = false,
-    at = 0,
-    scene
-  function frame() {
-    const w = city.clientWidth,
-      h = city.clientHeight
-    const c = fit(city)
-    c.drawImage(base, 0, 0, w, h)
-    if (r) {
-      trace(c, w, h, r, progress, colors[state.focus], m)
-      const pos = along(r, progress)
-      const edge = pos.seg.edge
-      $('#road').textContent = (edge.name ? edge.name + ' · ' : '') + titleOf(edge.kind)
-      $('#distance').textContent = meters(pos.d) + ' / ' + meters(r.distance)
-      scrub.value = round(progress * 1000)
-      const p = fit(elevation)
-      profile(p, elevation.clientWidth, elevation.clientHeight, r, progress)
+function fresh(index,force=false){
+  if(!force&&!state.complete&&count(state)){
+    modal(t('switchOrders'),`<p>${t('theBasketAndCalculationsWill')}</p><div class="actions">${action('_save',t('saveFirst'),'Save')+action('_close',t('cancel'))+action('agree:'+index,t('start'),'Play','solid')}</div>`)
+    return
+  }
+  state=begin(index,state.receipts)
+  clearView()
+  show('shop',true)
+}
+function clearView(){
+  view=newWalk()
+  suggest()
+  warning=null
+  activeField=''
+  openReceipt=null
+}
+function history(){
+  modal(t('receiptBook'),`<div class="shop-levels">
+    ${[...state.receipts].reverse().map(r=>`<button type="button" data-act="archive:${r.index}">${icon('Ticket',22)}<span><b>${heading(r)}</b><small>${money(assess(r).total)}</small></span>${icon('Download',17)}</button>`).join('')}
+  </div>`,true)
+}
+function line(g,n,editable=false,final=false){
+  return `<li class="shop-line" data-sku="${g.id}">${skin(g)}<div><strong>${skuLine(g)}</strong>
+    <small>${final?formula(g.id,n):money(g.cents)+(editable?'':' × '+n)}</small>
+    ${g.sale&&!final?`<em>${deal(g)}${editable&&g.free&&n>1?' · '+freeCount(g,n,lang()):''}</em>`:''}</div>
+    ${editable?`<div class="shop-stepper">${ib('adjust:'+g.id+':-1',t('removeOne')+' '+titleOf(g),'Minus')}<output>${n}</output>${ib('adjust:'+g.id+':1',t('addOne')+' '+titleOf(g),'Plus','',n>=supply?'disabled':'')}</div>
+        ${ib('adjust:'+g.id+':-9',t('returnToShelf')+' '+titleOf(g),'Trash2','shop-return')}`:final?`<b>${money(price(g.id,n).net)}</b>`:''}
+  </li>`
+}
+
+function topBar(){
+  return `<div class="shop-ticket-head">${orderMenuButton()}<span class="shop-allowance">${t('budgetLabel')} <b>${money(order().budget)}</b></span>${focusControl()}</div>`
+}
+function basket(result,beforePay=false){
+  const entries=Object.entries(state.basket)
+  const ready=!result.issues.length
+  const issue=result.issues[0]
+  const route=issue?.need?'need:'+order().needs.indexOf(issue.need):'_tab:shop'
+  const fixable=issue&&['brand','size','many','extra','unit','budget'].includes(issue.reason)
+  const next=!ready?(beforePay&&fixable?'_tab:basket':route):'_tab:checkout'
+  const nextLabel=ready?t('goToCheckout'):beforePay&&fixable?t('editBasket'):t('backToShelves')
+  return `<div class="shop-page">
+    ${topBar()}
+    <div class="shop-content shop-basket">
+      <section class="shop-panel">
+        <h2>${icon(beforePay?'Till':'Basket',27)}${beforePay?t('beforeCheckout'):t('basket')}<i>${count(state)}</i></h2>
+        <div id="basketCheck" class="shop-check ${ready?'correct':''}"><span id="checkStatus">${icon(ready?'CircleCheck':'Info')}${issueText(issue,state)}</span></div>
+        <div id="basketLines">
+          ${entries.length?`<ul class="shop-lines">${entries.map(([id,n])=>line(goods[id],n,!state.complete)).join('')}</ul>`:
+            `<div class="shop-empty">${icon('Basket',70)}<strong>${t('yourBasketIsEmpty')}</strong><span>${t('tapARequestToFind')}</span></div>`}
+        </div>
+        <div id="shopNext">
+          ${ready&&!state.complete?action('_tab:shop',t('backToShelves'),'ArrowLeft'):''}
+          ${action(next,state.complete?t('viewReceipt'):nextLabel,ready?'Till':'Store','solid','id="checkGo"')}
+        </div>
+      </section>
+      <aside class="shop-panel shop-list" id="checkFields">
+        <h2>${t('familyList')}</h2>${requests(result)}
+        ${order().discount?`<p class="shop-hint">${t(result.promotion==='noStack'?'noStack':state.index>=12?'enterDeal':'pairIdenticalItemsAnyRemaining')}</p>`:''}
+      </aside>
+    </div>
+  </div>`
+}
+function till(result){
+  if(state.complete)return success(result)
+  if(result.issues.length)return basket(result,true)
+  const keys=Object.keys(result.questions)
+  if(!keys.includes(activeField))activeField=keys[0]
+  return `<div class="shop-page">
+    ${topBar()}
+    <div class="shop-content shop-till">
+      <section class="shop-panel shop-belt">
+        <h2 id="checkStatus">${icon('Till',25)}${t('checkout')}<small>${count(state)} ${t('items')}</small></h2>
+        <canvas id="conveyor" aria-hidden="true"></canvas>
+        <ul class="shop-lines">${Object.entries(state.basket).map(([id,n])=>line(goods[id],n)).join('')}</ul>
+        ${action('_tab:basket',t('editBasket'),'Basket','shop-edit')}
+      </section>
+      <section class="shop-panel shop-register">
+        <h2>${t('doTheMaths')}${order().tender?`<span class="shop-cash">${t('cashPaid')} <b>${money(order().tender)}</b></span>`:''}</h2>
+        <div id="checkFields">${keys.map(key=>`<label class="shop-field ${key===activeField?'chosen':''}"><span>${fieldName(key,result)}</span>
+        <i>$</i><input type="text" id="amount-${key}" data-money="${key}" value="${esc(state.entries[key]||'')}" inputmode="none" autocomplete="off" spellcheck="false" maxlength="7" placeholder="—" aria-describedby="shopFeed"></label>`).join('')}</div>
+        <p id="shopFeed" role="status" class="${warning?'wrong':''}">${warning?advice(result,warning):t('chooseAnAmountAndUse')}</p>
+        <div class="shop-keypad">${['7','8','9','del','4','5','6','erase','1','2','3','next','0','.'].map(k=>{
+          const glyph=({del:'ArrowLeft',next:'ArrowRight'})[k]
+          const key=({del:t('backspace'),erase:t('clear'),next:t('nextField')})[k]||k
+          return glyph?ib('key:'+k,key,glyph,'shop-key '+k):action('key:'+k,key,'','shop-key key-'+(k==='.'?'dot':k))
+        }).join('')}</div>
+        ${action('check',t('checkAmounts'),'Check','solid shop-wide','id="checkGo"')}
+      </section>
+    </div>
+  </div>`
+}
+function success(result){
+  const all=state.receipts.length===orders.length
+  const o=order(),g=result.compare&&goods[result.compare.id]
+  return `<div class="shop-page">
+    ${topBar()}
+    <div class="shop-content shop-finish">
+      <section class="shop-panel shop-praise">
+        <div class="shop-medallion">${icon('Badge',68)}</div>
+        <h2 id="checkStatus">${all?t('allOrdersComplete'):t('paidInFull')}</h2>
+        <div class="shop-happy">${o.needs.map(n=>avatar(n.who)).join('')}</div>
+        <p>${t('everyoneGotWhatTheyAsked')}<br>${t('completed')} ${state.receipts.length} / ${orders.length}</p>
+        ${action('next',all?t('playAgain'):t('nextOrder'),'ArrowRight','solid shop-wide','id="checkGo"')}
+        <div class="shop-links">${action('_export',t('exportReceipt'),'Download')+action('history',t('receiptBook'),'Ticket')}</div>
+      </section>
+      <section class="shop-panel shop-receipt" id="checkFields">
+        <h2>${icon('Ticket',26)}${t('receipt')}</h2>
+        <ul class="shop-lines">${Object.entries(state.basket).map(([id,n])=>line(goods[id],n,false,true)).join('')}</ul>
+        <div class="shop-totals">
+          ${result.saved?`<p>${t('regularPrices')}<b>${money(result.total+result.saved)}</b></p><p>${t('savedLabel')}<b>−${money(result.saved)}</b></p>`:''}
+          <p class="shop-total">${t('totalLabel')}<b>${money(result.total)}</b></p>
+          ${o.tender?`<p>${t('change')}<b>${money(o.tender)} − ${money(result.total)} = ${money(o.tender-result.total)}</b></p>`:''}
+          ${g?`<p>${fieldName('unit',result)}<b>${money(g.cents)} ÷ ${g.amount/100} = ${money(result.questions.unit)}</b></p>`:''}
+          <p>${t('budgetLeft')}<b>${money(o.budget-result.total)}</b></p>
+        </div>
+      </section>
+    </div>
+  </div>`
+}
+function render(key){
+  const result=assess(state)
+  return key==='shop'?shopping(result):key==='basket'?basket(result):till(result)
+}
+function selectField(key){
+  activeField=key
+  for(const input of $$('[data-money]'))input.closest('label').classList.toggle('chosen',input.dataset.money===key)
+}
+function numberInput(input,raw){
+  const value=raw.normalize('NFKC').replace(/[，,]/g,'.')
+  const key=input.dataset.money
+  input.value=/^\d{0,4}(?:\.\d{0,2})?$/.test(value)?value:(state.entries[key]||'')
+  if(input.value)state.entries[key]=input.value
+  else delete state.entries[key]
+  warning=null
+  const feedback=$('#shopFeed')
+  if(feedback){feedback.classList.remove('wrong');feedback.textContent=t('checkTheAmountsWhenReady')}
+}
+function keypress(key){
+  const fields=$$('[data-money]'),i=fields.findIndex(x=>x.dataset.money===activeField)
+  const input=fields[i]
+  if(!input)return
+  if(key==='next'){fields[(i+1)%fields.length].focus({preventScroll:true});return}
+  const val=input.value
+  // A button tap can blur the field before its click reaches us. Keep track
+  // of the automatic retry selection so the next digit replaces the answer.
+  const selected=(warning?.field===activeField&&input.dataset.retry==='yes')||
+    (input.selectionStart===0&&input.selectionEnd===val.length)
+  const base=selected?'':val
+  numberInput(input,key==='del'?val.slice(0,-1):key==='erase'?'':key==='.'&&!base?'0.':base+key)
+  input.setSelectionRange(input.value.length,input.value.length)
+}
+function checkout(){
+  const error=verify(state)
+  if(error?.field){
+    const feed=$('#shopFeed')
+    warning=error
+    feed.classList.add('wrong')
+    feed.textContent=advice(assess(state),error)
+    const field=$('#amount-'+error.field)
+    field.focus({preventScroll:true})
+    field.select()
+    field.dataset.retry='yes'
+    selectField(error.field)
+    return
+  }
+  if(error){show('basket');return}
+  state=submit(state)
+  warning=null
+  show('checkout',true)
+  if(!reduced()){
+    const wing=$('.shop-praise')
+    for(let i=0;i<20;i++){
+      const el=document.createElement('i')
+      el.className='shop-confetti'
+      el.style.cssText=`left:${(i*37)%97}%;background:${['#ffc446','#f47556','#53dbc6','#fff4ad'][i%4]}`
+      wing.append(el)
+      const anim=el.animate([{transform:'rotate(0deg)',opacity:1},{transform:`translate(${Math.sin(i)*46}px,330px) rotate(${i*71}deg)`,opacity:0}],{duration:1000+(i%4)*180,delay:i*15,easing:'ease-out'})
+      anim.onfinish=()=>el.remove()
     }
   }
-  function redraw() {
-    const w = city.clientWidth,
-      h = city.clientHeight
-    if (!w || !h) return
-    m = paint(fit(base, w, h, view.coarse ? 1 : Math.min(2, devicePixelRatio)), w, h, model(), view)
-    frame()
-  }
-  function queue() {
-    if (!updating)
-      updating = requestAnimationFrame(() => {
-        updating = 0
-        redraw()
-      })
-  }
-  resize(city, redraw)
-  function rotate(delta) {
-    view.angle += delta
-    queue()
-  }
-  listen(city, 'keydown', (e) => {
-    const k = e.key
-    if (['[', ']', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) {
-      e.preventDefault()
-      if (k === '[' || k === ']') rotate(k === '[' ? -0.17 : 0.17)
-      else {
-        view.panX += k === 'ArrowLeft' ? -18 : k === 'ArrowRight' ? 18 : 0
-        view.panY += k === 'ArrowUp' ? -18 : k === 'ArrowDown' ? 18 : 0
-        queue()
-      }
-    }
-  })
-  listen(city, 'pointerdown', (e) => {
-    if (!e.isPrimary) return
-    city.setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, angle: view.angle, panX: view.panX, panY: view.panY }
-  })
-  listen(city, 'pointermove', (e) => {
-    if (!drag || !e.isPrimary) return
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y
-    if (Math.abs(dx) + Math.abs(dy) < 4) return
-    view.coarse = true
-    if (view.flat || e.shiftKey) {
-      view.panX = drag.panX + dx
-      view.panY = drag.panY + dy
-    } else view.angle = drag.angle + dx * 0.009
-    queue()
-  })
-  function release(e) {
-    if (!drag || !e.isPrimary) return
-    const tap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8 && e.type === 'pointerup'
-    drag = null
-    view.coarse = false
-    queue()
-    if (tap && placing) {
-      const [x, y] = coords(e, city)
-      let closest = -1,
-        dist = 36
-      for (const u of area.public) {
-        const [a, b] = m.proj(graph.points[u]),
-          v = Math.hypot(a - x, b - y)
-        if (v < dist) {
-          dist = v
-          closest = u
-        }
-      }
-      if (closest < 0) {
-        toast(tx("k06db8a614885"))
-        return
-      }
-      const b = active()
-      if (['from', 'to', 'via'].some((k) => k !== placing && b[k] === closest)) {
-        toast(tx("k5c741b2b6099"))
-        return
-      }
-      b[placing] = closest
-      placing = ''
-      progress = 0
-      show()
-    }
-  }
-  for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(city, e, release)
-  if (play) {
-    function toggle(v) {
-      playing = v
-      play.innerHTML = icon(v ? 'Pause' : 'Play')
-      play.setAttribute('aria-label', v ? tx("k9019de5d4611") : tx("k99bae71e8604"))
-      cancelAnimationFrame(raf)
-      if (v) {
-        if (progress >= 1) progress = 0
-        at = performance.now()
-        raf = requestAnimationFrame(step)
-      }
-    }
-    function step(now) {
-      progress = Math.min(1, progress + (now - at) / 14000)
-      at = now
-      frame()
-      if (progress >= 1) toggle(false)
-      else raf = requestAnimationFrame(step)
-    }
-    listen(scrub, 'input', () => {
-      toggle(false)
-      progress = Number(scrub.value) / 1000
-      frame()
+}
+
+// ResizeObserver can run while the till reflows on rotation. Paint on the next
+// frame, once layout is stable, without forcing a second layout inside the observer.
+function paintOnResize(element,draw){
+  let frame=0,width=element.clientWidth,height=element.clientHeight
+  draw()
+  const observer=new ResizeObserver(()=>{
+    if(width===element.clientWidth && height===element.clientHeight)return
+    cancelAnimationFrame(frame)
+    frame=requestAnimationFrame(()=>{
+      if(!element.isConnected)return
+      width=element.clientWidth
+      height=element.clientHeight
+      draw()
     })
-    listen(play, 'click', () => toggle(!playing))
+  })
+  observer.observe(element)
+  return ()=>{observer.disconnect();cancelAnimationFrame(frame)}
+}
+function mountShop(){
+  const studio=$('#studio')
+  studio.classList.toggle('browsing',view.zoom>=0)
+  if(view.zoom>=0){
+    const scene=$('#storeArt')
+    const close={turn:.44,lift:.12,far:0,place:view.zoom,target:view.zoom,moving:false,group:view.group,picked:state.picked,face:view.face}
+    cleanup(paintOnResize(scene,()=>{
+      const blocks=store(scene,lang(),close,state.basket)
+      closeCells=blocks
+      for(const b of blocks){
+        const el=$('[data-product="'+b.id+'"]')
+        if(el)el.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`
+      }
+    }))
+    listen(document,'keydown',e=>{
+      if(e.key==='Escape'&&!$('#sheet').open&&!e.defaultPrevented)leaveShelf()
+    })
+    return
   }
-  cleanup(() => {
-    cancelAnimationFrame(raf)
-    cancelAnimationFrame(updating)
-    base.width = 1
+  const carryArt=$('#carryArt')
+  cleanup(paintOnResize(carryArt,()=>carry(carryArt,lang(),state)))
+  walker=mountWalking(view,{
+    examine:inspect,picked:state.picked,
+    browse:id=>{
+      $('#toast').hidden=true
+      view.zoom=id
+      view.face=facingShelf(view.p)
+      const g=goods[order().needs[view.want]?.id]
+      view.group=g?.aisle===id?g.group:0
+      show('shop');$('#leaveShelf').focus({preventScroll:true})},
+    pay:()=>show('checkout',true),
   })
 }
-function evidence() {
-  const rows = plans().flatMap((i) => {
-    const t = observed(i),
-      r = paths[i],
-      rev = state.pair[i].reverse
-    return [
-      [
-        letters[i] + ' · ' + (rev ? tx("kb471b85a80d5") : tx("kef6177a2181f")),
-        rev ? legName(i) + ' → ' + origin(i) : origin(i) + ' → ' + legName(i),
-      ],
-      [
-        tx("k5790d587bcbc"),
-        r
-          ? duration(round(r.time)) +
-            ' · ' +
-            meters(r.distance) +
-            ' · ' +
-            tx("k7cd1e785d243") +
-            r.steps +
-            ' · ' +
-            tx("k919908e8bac3") +
-            r.lifts +
-            ' · ' +
-            tx("kf47fe7966d48") +
-            r.signals
-          : tx("k085de0693b8b"),
-      ],
-      [
-        tx("k8016a4897090"),
-        t.length
-          ? duration(measured(i)) +
-            ' · ' +
-            t.length +
-            tx("ka2e37d47d7d0") +
-            ' · ' +
-            (t.some((t) => t.gate) ? tx("k44cfdc4817e8") : tx("k153b3d968106"))
-          : tx("k7772b156b7d4"),
-      ],
-    ]
-  })
-  const any = state.manual.some((v) => v === null)
-  return poster({
-    heading: tx("kc20b534834c6"),
-    tag: tx("k2d79ec8d3268"),
-    height: 540,
-    art: any ? (c, w, h) => paint(c, w, h, model(), { ...camera(), flat: true, angle: 0 }) : null,
-    rows,
-    notes: [
-      tx("kddf7e3b223ee"),
-      tx("k43754d2713cb") +
-        state.options.speed +
-        ' m · ' +
-        tx("k39493dd37fa5") +
-        state.options.signal +
-        ' s · ' +
-        tx("k9387a9ef3faa") +
-        state.options.lift +
-        ' s · ' +
-        [
-          state.options.noStairs && tx("k39e159c2b38b"),
-          state.options.rain && tx("kf1fd3db14035"),
-          state.options.bypass && tx("k61706b883f1d"),
-          state.options.strict && tx("kb9a83527c325"),
-        ]
-          .filter(Boolean)
-          .join(' · '),
-      tx("k1e71db01b96b"),
-    ],
-    credit: credits,
-  })
+function leaveShelf(){
+  $('#toast').hidden=true
+  view.zoom=-1
+  show('shop')
+  $('#walkerAct')?.focus({preventScroll:true})
+}
+function suggest(){
+  const result=assess(state)
+  const next=result.progress.find(x=>!x.done)
+  view.want=next?order().needs.indexOf(next.need):-1
+  view.target=next?goods[next.need.id].aisle:result.issues.length?goods[order().needs[0].id].aisle:3
 }
 
-function district(key) {
-  const n = project(db, key)
-  n.options = state.options
-  n.trials = state.trials
-  state = n
-  update('compare')
-}
-function action(a, arg, rest) {
-  const j = Number(arg),
-    i = state.focus,
-    b = active()
-  switch (a) {
-    case 'quest':
-      quest(state, db)
-      break
-    case 'question':
-      study(db, j)
-      break
-    case 'guess':
-      study(db, j, +rest[0])
-      break
-    case 'take': {
-      const [key, flag] = missions()[j]
-      const s = project(db, key)
-      s.trials = state.trials
-      state = s
-      resetCamera()
-      compute()
-      const target = study(db, j, 0)
-      state.focus = target.best === 1 ? 1 : 0
-      state.options[flag] = true
-      before = paths
-      show('compare', true)
-      break
-    }
-    case 'district':
-      modal(
-        tx("k3af562eac1fb"),
-        `<div class="areaList">${db.areas.map((x) => `<button data-act="area:${x.key}"><strong>${en() ? x.en : x.name}</strong><small>${x.schools.length} ${tx("ke97ccdfcd9dd")} · ${x.edges.length.toLocaleString()} ${tx("ke0e26bb764ea")}</small></button>`).join('')}</div><p class="note">${tx("kb0bee9a38455")}</p>`,
-      )
-      break
-    case 'area':
-      district(arg)
-      break
-    case 'focus':
-      state.focus = j
-      placing = ''
-      progress = 0
-      show()
-      break
-    case 'leg':
-      state.focus = j
-      show()
-      break
-    case 'edit':
-      edit(j)
-      break
-    case 'auto':
-      state.manual[i] = null
-      update()
-      break
-    case 'search':
-      search()
-      break
-    case 'desk':
-      $('#found').dataset.desk = String(j)
-      for (const el of $$('#sheet [data-act^="desk:"]'))
-        el.setAttribute('aria-pressed', String(el.dataset.act === 'desk:' + j))
-      break
-    case 'school': {
-      const i = (state.focus = +$('#found').dataset.desk)
-      const district = db.areas.find((d) => d.schools.some((v) => v[0] === j))
-      if (district) {
-        if (district.key !== state.key) {
-          const n = project(db, district.key)
-          n.trials = state.trials
-          n.focus = i
-          n.options = state.options
-          state = n
-        }
-        state.manual[i] = null
-        const leg = state.pair[i]
-        leg.school = j
-        leg.to = district.schools.find((v) => v[0] === j)[1]
-        leg.via = null
-        update('compare')
-      } else {
-        state.manual[i] = j
-        update('compare')
-        edit(i)
-      }
-      break
-    }
-    case 'apply': {
-      if (state.manual[i] !== null) state.meeting[i] = +$('#origin').value
-      else {
-        b.from = +$('#origin').value
-        const school = +$('#target').value
-        if (school !== b.school) {
-          b.school = school
-          b.to = area.schools.find((v) => v[0] === school)[1]
-          b.via = null
-        }
-      }
-      b.reverse = $('#dir').value === '1'
-      update('compare')
-      break
-    }
-    case 'copy':
-      state.pair[1 - i] = { ...b }
-      state.manual[1 - i] = null
-      state.focus = 1 - i
-      update()
-      toast(tx("kc1254c45af2f"))
-      break
-    case 'viaOff':
-      b.via = null
-      update()
-      break
-    case 'set':
-      placing = arg
-      view.flat = true
-      view.angle = 0
-      show('compare')
-      $('#city').scrollIntoView({ block: 'center' })
-      break
-    case 'finishPlace':
-      placing = ''
-      show()
-      break
-    case 'mode':
-      view.flat = arg === 'map'
-      view.angle = view.flat ? 0 : 0.87
-      view.panX = view.panY = 0
-      placing = ''
-      show()
-      break
-    case 'zoom':
-      view.zoom = clamp(view.zoom * (arg === 'in' ? 1.32 : 1 / 1.32), 0.4, 4)
-      show()
-      break
-    case 'recenter':
-      update()
-      break
-    case 'jump':
-      progress = clamp((paths[i].changes[j].at + 0.05) / paths[i].distance, 0, 1)
-      show()
-      $('#city').scrollIntoView({ block: 'center' })
-      break
-    case 'tune':
-      tune()
-      break
-    case 'normal':
-      state.options = { ...options }
-      update()
-      break
-    case 'tuned':
-      before = paths
-      for (const k of ['speed', 'signal', 'lift']) state.options[k] = +$('#' + k).value
-      state.options.strict = $('#strict').checked
-      resetCamera()
-      show()
-      break
-    case 'toggle':
-      before = paths
-      state.options[arg] = !state.options[arg]
-      view.detail = state.options.rain ? 'roof' : 'city'
-      progress = 0
-      show()
-      break
-    case 'trial':
-      state.focus = j
-      show('trial', true)
-      break
-    case 'switchMap':
-      show('compare', true)
-      edit(i)
-      break
-    case 'submitTrial': {
-      const seconds = round(Number(trial.seconds) * 60),
-        delay = round(Number(trial.delay) * 60)
-      if (
-        !Number.isInteger(seconds) ||
-        !Number.isInteger(delay) ||
-        seconds <= 0 ||
-        seconds > 21600 ||
-        delay < 0 ||
-        delay > seconds
-      ) {
-        toast(
-          tx("kc281a272f134"),
-        )
-        return
-      }
-      if (state.trials.length >= 50) {
-        toast(tx("k710202433f57"))
-        return
-      }
-      state.trials.unshift({
-        key: trialKey(state, i),
-        id: i,
-        school: state.manual[i] ?? b.school,
-        seconds,
-        delay,
-        gate: trial.gate,
-        reason: trial.reason,
-        weather: trial.weather,
-        reverse: b.reverse,
-        meeting: state.meeting[i],
+function mount(key){
+  const studio=$('#studio')
+  studio.classList.toggle('market-enlarged',expanded)
+  studio.dataset.shopPage=key
+  document.title=title()+' · DD365 015'
+  // The loading panel is still above the work area until Classroom's bundle
+  // load event. Only the persistent portal bar consumes viewport height.
+  const portalBar=studio.closest('.shell')?.querySelector(':scope > .bar')
+  const adapt=()=>{
+    const top=portalBar?.getBoundingClientRect().height||0
+    studio.style.setProperty('--shop-offset',Math.ceil(top)+'px')
+    studio.style.setProperty('--shop-view',Math.round(window.innerHeight)+'px')
+  }
+  if(portalBar)cleanup(paintOnResize(portalBar,adapt))
+  else adapt()
+  listen(window,'resize',adapt)
+  if(window.visualViewport)listen(visualViewport,'resize',adapt)
+  const e=$('.investigate [data-act="_tab:basket"]')
+  if(e&&count(state)){
+    const badge=document.createElement('i')
+    badge.className='shop-nav-count'
+    badge.textContent=String(count(state))
+    e.append(badge)
+  }
+  if(key==='shop')mountShop()
+  if(key==='checkout'&&!state.complete&&!canPay(view.p)){
+    queueMicrotask(()=>{view.zoom=-1;show('shop',true);toast(t('tillHeading'))})
+  }
+  if($('#conveyor')){
+    const canvas=$('#conveyor')
+    cleanup(paintOnResize(canvas,()=>belt(canvas,lang(),state)))
+    for(const input of $$('[data-money]')){
+      listen(input,'focus',()=>selectField(input.dataset.money))
+      listen(input,'pointerdown',()=>{delete input.dataset.retry})
+      listen(input,'input',()=>numberInput(input,input.value))
+      listen(input,'keydown',e=>{
+        if(e.key!=='Enter')return
+        e.preventDefault()
+        const last=$$('[data-money]').at(-1)
+        if(input===last)checkout()
+        else keypress('next')
       })
-      trialFor = ''
-      show('family', true)
+    }
+    listen(document,'keydown',e=>{
+      if(e.defaultPrevented||$('#sheet').open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,[contenteditable]'))return
+      if(/^[0-9.]$/.test(e.key)||e.key==='Backspace'){
+        e.preventDefault()
+        keypress(e.key==='Backspace'?'del':e.key)
+        touchWork()
+      }
+    })
+  }
+}
+function act(a,arg,rest,button,event){
+  switch(a){
+    case 'stretch':
+      expanded=!expanded
+      show(page(),true)
+      break
+    case 'orders':menu();break
+    case 'deal-now':fresh(12);break
+    case 'batch':
+      $$('.shop-levels[data-family]').forEach(el=>{el.hidden=el.dataset.family!==arg})
+      $$('.order-batch button').forEach(el=>el.setAttribute('aria-pressed',String(el===button)))
+      break
+    case 'level':
+      if(Number(arg)===state.index)dismiss()
+      else fresh(Number(arg))
+      break
+    case 'agree':fresh(Number(arg),true);break
+    case 'repeat':fresh(state.index);break
+    case 'next':fresh(nextOrder(state).index,true);break
+    case 'history':history();break
+    case 'archive':{
+      // The shared exporter revokes its blob when this same dialog closes.
+      // Finish closing the history first, so it cannot revoke the fresh preview.
+      const archived=state.receipts.find(x=>x.index===Number(arg))
+      $('#sheet').addEventListener('close',()=>{
+        openReceipt=archived
+        $('#studio [data-act="_export"]').click()
+      },{once:true})
+      dismiss()
       break
     }
-    case 'delete':
-      modal(
-        tx("k6daa98ee0cb3"),
-        `<p>${esc(db.schools[state.trials[j].school][0])} · ${duration(state.trials[j].seconds)}</p><div class="actions">${btn('_close', tx("k1800e4dbf3b7"))}${btn('drop:' + j, tx("kca30f18b3cd2"), 'Trash2', 'solid')}</div>`,
-      )
+    case 'list':
+      view.list=!view.list
+      $('#walkList').classList.toggle('folded',!view.list)
+      $('#listSwitch').setAttribute('aria-expanded',String(view.list))
       break
-    case 'drop':
-      state.trials.splice(j, 1)
-      show()
+    case 'map':
+      view.map=!view.map
+      $('#walkMap').hidden=!view.map
+      $('#walkGuide').setAttribute('aria-expanded',String(view.map))
+      $('#walkGuide').setAttribute('aria-label',t(view.map?'hideMap':'showMap'))
       break
+    case 'need':{
+      if(state.complete){show('checkout');break}
+      view.want=Number(arg)
+      const aisle=goods[order().needs[view.want].id].aisle
+      $$('.shop-need').forEach(el=>{el.dataset.target=String(el===button)})
+      if(page()!=='shop'||view.zoom>=0){
+        view.zoom=-1
+        view.target=aisle
+        show('shop',true)
+      }else walker.focusTarget(aisle)
+      if(innerWidth<700){
+        view.list=false
+        $('#walkList').classList.add('folded')
+        $('#listSwitch').setAttribute('aria-expanded','false')
+      }
+      toast(t('wayTo',local(departments[aisle])))
+      break
+    }
+    case 'leave':leaveShelf();break
+    case 'group':
+      if(Number(arg)>=0&&Number(arg)<3){
+        $('#toast').hidden=true
+        view.group=Number(arg)
+        show('shop')
+        $('[data-act="group:'+arg+'"]')?.focus({preventScroll:true})
+      }
+      break
+    case 'item':{
+      const g=goods[arg],cell=closeCells.find(c=>c.id===arg)
+      if(g?.aisle!==view.zoom||!cell)break
+      const slots=faceCopies(g,view.face)
+      const free=available(state,arg,slots)
+      let slot=free.includes(slots[1])?slots[1]:free[0]
+      if(event?.detail&&cell.centres?.length&&free.length){
+        const rect=$('#storeArt').getBoundingClientRect()
+        const x=event.clientX-rect.left,y=event.clientY-rect.top
+        if(y<cell.ticket){
+          const gap=a=>a.y===undefined?Math.abs(a.x-x):Math.hypot(a.x-x,a.y-y)
+          slot=cell.centres.reduce((a,b)=>gap(a)<gap(b)?a:b).slot
+          if(!free.includes(slot)){toast(t('emptySlot'));break}
+        }
+      }
+      if(!free.length){toast(t(lookUp(state,arg)?'emptySlot':'stockLimit'));break}
+      inspect(g,slot)
+      break
+    }
+    case 'spin':spin+=Number(arg)*Math.PI/3;updateHand();break
+    case 'quantity':{
+      const max=lookUp(state,examined)
+      inspectQty=clamp(inspectQty+Number(arg),1,max)
+      $('#handQty').value=String(inspectQty)
+      const bonus=$('#shopBonus')
+      if(bonus)bonus.textContent=freeCount(goods[examined],(state.basket[examined]||0)+inspectQty,lang())||t('noStack')
+      $('[data-act="quantity:-1"]').disabled=inspectQty<=1
+      $('[data-act="quantity:1"]').disabled=inspectQty>=max
+      break
+    }
+    case 'add':{
+      const id=examined
+      const next=edit(state,id,inspectQty,chosenSlot)
+      if(next===state){dismiss();toast(t('emptySlot'));break}
+      state=next
+      suggest()
+      warning=null
+      show('shop')
+      flight(id)
+      const issue=assess(state).issues.find(x=>x.id===id)
+      const note=issue?issueText(issue,state):titleOf(goods[id])+' × '+inspectQty+t('added')
+      $('.shop-status').textContent=note
+      toast(note)
+      break
+    }
+    case 'adjust':{
+      const before=state.basket[arg]||0
+      state=edit(state,arg,rest[0]==='-9'?-supply:Number(rest[0]))
+      suggest()
+      warning=null
+      show('basket')
+      const back=before-(state.basket[arg]||0)
+      if(back>0)toast(t('basketUpdate',back))
+      break
+    }
+    case 'key':keypress(arg);break
+    case 'check':checkout();break
   }
 }
 run({
-  start: 'compare',
-  icon: 'Route',
-  tabs: () => [
-    ['compare', tx("k820293e18d37"), 'Map'],
-    ['trial', tx("k7a32c9c36211"), 'Timer'],
-    ['family', tx("k31e0048b7a98"), 'NotebookTabs'],
-  ],
-  render(tab) {
-    compute()
-    return tab === 'compare' ? comparison() : tab === 'trial' ? trialPage() : family()
+  start:'shop',
+  tabs:()=>[['shop',t('explore'),'Store'],['basket',t('basket'),'Basket'],['checkout',state.complete?t('receiptLabel'):t('checkoutLabel'),state.complete?'Ticket':'Till']],
+  render,mount,action:act,
+  before:key=>{
+    warning=null
+    if(key==='shop')view.zoom=-1
+    if(key==='checkout'&&!state.complete&&!canPay(view.p)){
+      view.target=3
+      view.zoom=-1
+      if(page()){
+        show('shop',true)
+        toast(t('tillHeading'))
+      }
+      return false
+    }
   },
-  mount(tab) {
-    if (tab === 'compare') mapMount()
-    if (tab === 'trial') watch()
+  save:()=>state,validate,
+  load(value,historyStep){
+    state=value
+    if(!historyStep){
+      clearView()
+      // Saved calculations and paid receipts were written at the register.
+      if(value.complete||Object.keys(value.entries).length)Object.assign(view.p,{x:desk.x,z:desk.z0-1.5})
+    }else suggest()
+    warning=null
+    return value.complete||Object.keys(value.entries).length?'checkout':'shop'
   },
-  action,
-  help,
-  output: evidence,
-  outputLabel: () => tx("kc1589fd97ade"),
-  save: () => state,
-  validate: (x) => validate(x, db),
-  load: (x) => {
-    state = x
-    trialFor = ''
-    before = null
-    resetCamera()
-    return 'compare'
+  reset(){state=begin();clearView()},
+  output(){
+    const archive=openReceipt
+    openReceipt=null
+    return shoppingCard(archive?{...archive,complete:true}:state)
   },
-  reset: () => {
-    state = start()
-    trialFor = ''
-    before = null
-    resetCamera()
-  },
+  outputLabel:()=>t('shoppingListAndReceipt'),
+  reading:()=>evidence(state),
+  help:()=>({
+    intro:t('readEachRequestShopWithin'),
+    steps:[
+      [t('walkAround'),t('moveHint')+' '+t('keyHint')],
+      [t('explore'),t('tapARequestOrSwipe')],
+      [t('pickItems'),t('tapAnItemToRead')],
+      [t('compare'),t('compareDifferentWeightsByCost')],
+      [t('pay'),t('leaveForTill')+' '+t('stayWithinBudgetSubtractThe')],
+    ],
+    limit:t('theFamiliesBrandsAndPrices'),
+    sources:[],credit:t('originalShopPackagingAndOrders'),
+  }),
 })

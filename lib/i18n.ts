@@ -3,12 +3,8 @@
 export type Locale = 'zh-HK' | 'en'
 
 const zhHK = {
+  loading: '正在準備課堂材料…', loadFailed: '未能載入課堂材料，請檢查連線。', retry: '重新載入', needsJs: '請啟用 JavaScript 再試。',
   back: '返回 {brand}',
-  loading: '正在準備課堂材料…',
-  needsJs: '請啟用 JavaScript，再重新載入。',
-  loadFailed: '課堂材料未能載入。請檢查連線或重新由入口網站開啟。',
-  retry: '重新載入',
-  starter: '這是開發範本。請先完成實際活動及測試，再加入課堂目錄。',
   credit: 'AI 額度 剩 {percent}%',
   source: '在 GitHub 查看原始碼',
   newTab: '（在新分頁開啟）',
@@ -16,15 +12,19 @@ const zhHK = {
   send: '傳送',
   stop: '停止',
   answer: '回應',
-  creditExhausted: '免費額度已用完',
+  aiCheck: 'AI 可能會出錯，使用前請先核對。',
+  noCredit: '你現在沒有可用的 AI 額度',
+  creditPage: '查看你的額度和原因',
   copyApp: '你可以在 GitHub 複製這個 App，用自己的 AI 服務（網址、金鑰和模型）執行。',
   aiPaused: 'AI 暫時停用',
-  aiPausedWhy: '本網站這個月的免費 AI 預算已經用完，下個月會恢復。',
+  aiPausedWhy: '本網站這個月的 AI 預算已經用完，下個月會恢復。',
+  aiOff: '這裏尚未開通 AI。',
+  answerUnusable: 'AI 的回應不完整或不合用，請再試一次。',
   rateLimited: '太頻密，請稍後再試',
   usageUnavailable: '用量服務暫時未能使用，請稍後再試。',
   accountInactive: '這個帳戶已停用。',
   reload: '登入已過期，請重新載入頁面。',
-  invalidPrompt: '請輸入 1 至 4000 字。',
+  checkInput: '請檢查你輸入的內容：可能沒有填寫，或者太長。',
   error: '出現問題，請再試一次。',
   openFrom: '請由 {brand} 進入',
   openLink: '前往 {brand} 打開這個 App',
@@ -34,12 +34,8 @@ const zhHK = {
 export type Key = keyof typeof zhHK
 
 const en: Record<Key, string> = {
+  loading: 'Preparing the activity…', loadFailed: 'Check the connection and try again.', retry: 'Reload', needsJs: 'Enable JavaScript and try again.',
   back: 'Back to {brand}',
-  loading: 'Preparing the activity…',
-  needsJs: 'Enable JavaScript and reload the page.',
-  loadFailed: 'Could not load the activity. Check the connection or reopen it from the portal.',
-  retry: 'Reload',
-  starter: 'Development starter. Complete and test the activity before adding it to a class catalogue.',
   credit: 'AI credit {percent}% left',
   source: 'View the source on GitHub',
   newTab: ' (opens in a new tab)',
@@ -47,15 +43,19 @@ const en: Record<Key, string> = {
   send: 'Send',
   stop: 'Stop',
   answer: 'Answer',
-  creditExhausted: 'Your free AI credit is used up',
+  aiCheck: 'AI can be wrong. Check the answer before you use it.',
+  noCredit: 'You have no AI credit to use at the moment',
+  creditPage: 'See your credit, and why',
   copyApp: 'You can copy this app from GitHub and run it with your own AI service (its address, key and model).',
   aiPaused: 'AI is paused for now',
-  aiPausedWhy: 'This site\'s free AI budget for this month is used up; it comes back next month.',
+  aiPausedWhy: 'This site\'s AI budget for this month is used up; it comes back next month.',
+  aiOff: 'AI is not switched on here yet.',
+  answerUnusable: 'The AI\'s answer was incomplete or could not be used. Please try again.',
   rateLimited: 'Too many requests. Please try again shortly.',
   usageUnavailable: 'The usage service is not available at the moment. Please try again shortly.',
   accountInactive: 'This account is not active.',
   reload: 'Your session has expired. Please reload the page.',
-  invalidPrompt: 'Please type between 1 and 4000 characters.',
+  checkInput: 'Please check what you entered: something is missing or too long.',
   error: 'Something went wrong. Please try again.',
   openFrom: 'Please open this app from {brand}',
   openLink: 'Open this app from {brand}',
@@ -78,1085 +78,77 @@ export function t(locale: Locale, key: Key, values: Record<string, string> = {})
   return messages[locale][key].replace(/\{(\w+)\}/g, (m, name: string) => values[name] ?? m)
 }
 
-// Classroom interface. Question data is in the activity folder.
-export const classroomTexts: Record<string,Record<Locale,string>> = {
-  "k66e559ab12b0": {
-    "zh-HK": "關閉",
-    "en": "Close"
-  },
-  "kdbf2f1a0fb32": {
-    "zh-HK": "已建立工作檔，可在本作品重新開啟。",
-    "en": "Open the saved file here to resume."
-  },
-  "k5902114c52bf": {
-    "zh-HK": "載入工作檔",
-    "en": "Open project"
-  },
-  "k636f4f38bd61": {
-    "zh-HK": "載入後會取代目前的進度。如要保留，請先下載原有工作檔。",
-    "en": "Opening this file replaces this session. Save your current work first if you want to keep it."
-  },
-  "k97dd8d6de73f": {
-    "zh-HK": "先儲存",
-    "en": "Save first"
-  },
-  "k1800e4dbf3b7": {
-    "zh-HK": "取消",
-    "en": "Cancel"
-  },
-  "k454e67ce328c": {
-    "zh-HK": "載入",
-    "en": "Open"
-  },
-  "k4caa36f5d05c": {
-    "zh-HK": "已載入工作檔。",
-    "en": "Project opened."
-  },
-  "kdf10c5d6c7b4": {
-    "zh-HK": "這份檔案不適用。請選擇本作品匯出的工作檔。",
-    "en": "Choose a valid file previously saved from this activity."
-  },
-  "kc65c933569a5": {
-    "zh-HK": "作品與顯示",
-    "en": "Work and display"
-  },
-  "k559de1991d13": {
-    "zh-HK": "匯出圖卡",
-    "en": "Export a card"
-  },
-  "k89fa1b6c7de2": {
-    "zh-HK": "下載工作檔",
-    "en": "Save project"
-  },
-  "kade0b2af36a6": {
-    "zh-HK": "開啟工作檔",
-    "en": "Open project"
-  },
-  "k9901af49ec96": {
-    "zh-HK": "教師手記與資料來源",
-    "en": "Teaching notes and sources"
-  },
-  "k8ab674115cc3": {
-    "zh-HK": "退出全螢幕",
-    "en": "Exit full screen"
-  },
-  "kf46fc0c3957d": {
-    "zh-HK": "全螢幕",
-    "en": "Full screen"
-  },
-  "kf5acf9a9eed1": {
-    "zh-HK": "重新開始",
-    "en": "Start over"
-  },
-  "ka09f973fdea4": {
-    "zh-HK": "活動內容只在這一頁處理。離開前請另存工作檔，在共用裝置上使用後請關閉分頁。",
-    "en": "All activity data stays on this page. Save before leaving. Close the tab on a shared device."
-  },
-  "k8f3710caaef7": {
-    "zh-HK": "教師手記",
-    "en": "Teaching notes"
-  },
-  "k1017c63cd0b2": {
-    "zh-HK": "資料來源",
-    "en": "References"
-  },
-  "kfede16efe167": {
-    "zh-HK": "作品圖卡",
-    "en": "Your card"
-  },
-  "k46f9544fda95": {
-    "zh-HK": "下載圖卡",
-    "en": "Save PNG"
-  },
-  "k62ad7f590e2b": {
-    "zh-HK": "列印",
-    "en": "Print"
-  },
-  "k52e42641d4e4": {
-    "zh-HK": "分享",
-    "en": "Share"
-  },
-  "k1ab23415058a": {
-    "zh-HK": "工作檔",
-    "en": "Project"
-  },
-  "kf380772ecfb4": {
-    "zh-HK": "分享前請核對畫面及文字，避免包含個人資料。",
-    "en": "Check the picture and text for personal details before sharing."
-  },
-  "kab10523f10ed": {
-    "zh-HK": "可先下載，再傳送圖卡。",
-    "en": "Download the card to share it."
-  },
-  "kfd22e67bd4fb": {
-    "zh-HK": "暫時未能匯出，請再試一次。",
-    "en": "Could not export. Please try again."
-  },
-  "kef8921a9b938": {
-    "zh-HK": "教師手記",
-    "en": "Notes"
-  },
-  "kabe77e262114": {
-    "zh-HK": "活動",
-    "en": "Activities"
-  },
-  "k003afa5c8d12": {
-    "zh-HK": "匯出",
-    "en": "Export"
-  },
-  "kdc927c5c41c8": {
-    "zh-HK": "更多選項",
-    "en": "More"
-  },
-  "k8955ba2df942": {
-    "zh-HK": "此裝置未能切換全螢幕。",
-    "en": "Full screen is unavailable."
-  },
-  "ke9a6c94317f8": {
-    "zh-HK": "重新開始？",
-    "en": "Start over?"
-  },
-  "kfe2b2612ed6d": {
-    "zh-HK": "這次活動的紀錄將會清除。",
-    "en": "This clears the current activity."
-  },
-  "k46ae2dc54893": {
-    "zh-HK": "避開樓梯，哪條路需要多走較遠？",
-    "en": "Which walk grows more without stairs?"
-  },
-  "k61b8c0f761d1": {
-    "zh-HK": "比較增加的距離，不要只看最後的總長。",
-    "en": "Compare the added distance on each walk."
-  },
-  "k0eb82ac399c6": {
-    "zh-HK": "升降機停用，哪一方要預留更多額外時間？",
-    "en": "Which walk loses more time if the lift shuts?"
-  },
-  "k6ea560247c1e": {
-    "zh-HK": "先找出目前使用升降機的路線，再看路網能否找到替代路。",
-    "en": "Find which walk relies on the lift. Then inspect the alternative."
-  },
-  "k1079d2bc5677": {
-    "zh-HK": "下雨時偏好有蓋路段，哪條路能減少較多露天距離？",
-    "en": "Which walk sheds more uncovered metres in rain mode?"
-  },
-  "k2ad830fc526c": {
-    "zh-HK": "減少露天距離可能增加樓梯或步行時間，還要查看未分類路段。",
-    "en": "Reducing rain exposure may add stairs or time. Also check unclassified sections."
-  },
-  "k387ba23d121c": {
-    "zh-HK": "選擇有蓋路段後，哪條路會多了一段樓梯？",
-    "en": "Which walk gains a staircase in rain mode?"
-  },
-  "k669eceae6d0c": {
-    "zh-HK": "請在剖面中找到新增的樓梯，想想同行者是否能使用。",
-    "en": "Find the new stairs on the profile. Can everyone use them?"
-  },
-  "ka9c663abf235": {
-    "zh-HK": "改用避開樓梯後，哪條路增加的時間較多？",
-    "en": "Which walk adds more time when stairs are avoided?"
-  },
-  "k6089e6bcf265": {
-    "zh-HK": "兩條路都可能已經避開樓梯。原有路線符合條件時，路線可以不變。",
-    "en": "Both paths may already avoid staircases. A valid route can remain unchanged."
-  },
-  "k907e8bc6f417": {
-    "zh-HK": "偏好有蓋時，哪條路要多預留較多時間？",
-    "en": "Which walk needs more extra time under cover?"
-  },
-  "ke435ec83945a": {
-    "zh-HK": "把多走的時間和減少的露天距離一起交給家人衡量。",
-    "en": "Compare time lost against the reduction in uncovered distance."
-  },
-  "k5bbf2133f621": {
-    "zh-HK": "親子挑戰",
-    "en": "Family challenges"
-  },
-  "k53b37f8d9dbf": {
-    "zh-HK": "先猜，再核對。每題使用獨立的預設條件，不影響你的試走紀錄。",
-    "en": "Predict, then check. Each challenge has its own settings and leaves the log untouched."
-  },
-  "ka61aea57ce52": {
-    "zh-HK": "相同",
-    "en": "Equal"
-  },
-  "k580320be8711": {
-    "zh-HK": "秒",
-    "en": "s"
-  },
-  "k848832999bb5": {
-    "zh-HK": "段樓梯",
-    "en": "stair runs"
-  },
-  "k90ef5664597e": {
-    "zh-HK": "米",
-    "en": "m"
-  },
-  "kd13577336281": {
-    "zh-HK": "路線",
-    "en": "Walk"
-  },
-  "k9a11b9564b8d": {
-    "zh-HK": "原來",
-    "en": "Before"
-  },
-  "k7b3fbe6bf64c": {
-    "zh-HK": "改變後",
-    "en": "After"
-  },
-  "k6e9274989b49": {
-    "zh-HK": "減少",
-    "en": "Saved"
-  },
-  "k013667ad8f80": {
-    "zh-HK": "增加",
-    "en": "Added"
-  },
-  "k3f17c85d3ecf": {
-    "zh-HK": "判斷正確。",
-    "en": "Correct. "
-  },
-  "k9324434c1927": {
-    "zh-HK": "再看差額。答案是 ",
-    "en": "Look at the difference. Answer: "
-  },
-  "kc89cc798a91a": {
-    "zh-HK": "在模型上驗證",
-    "en": "Inspect on map"
-  },
-  "k5d7ae776e2d8": {
-    "zh-HK": "其他題目",
-    "en": "More problems"
-  },
-  "kd0297fc42fa8": {
-    "zh-HK": "套用示例會替換比較中的路線，實測簿保留不變。",
-    "en": "The model replaces the comparison only. Trials remain saved."
-  },
-  "k7b74736c6839": {
-    "zh-HK": "途經",
-    "en": "Via"
-  },
-  "k7d595e71164a": {
-    "zh-HK": "集合點",
-    "en": "Meet"
-  },
-  "kbc83d9c158e1": {
-    "zh-HK": "梯",
-    "en": "S"
-  },
-  "k373a67642f22": {
-    "zh-HK": "升",
-    "en": "L"
-  },
-  "kdd91c86922bc": {
-    "zh-HK": "燈",
-    "en": "●"
-  },
-  "k9ab462128039": {
-    "zh-HK": " 米",
-    "en": " m"
-  },
-  "kc049bef094db": {
-    "zh-HK": "港鐵站外",
-    "en": "Station"
-  },
-  "k687b54c530a9": {
-    "zh-HK": "巴士站",
-    "en": "Bus stop"
-  },
-  "k9240d843d599": {
-    "zh-HK": "公共圖書館",
-    "en": "Library"
-  },
-  "k4b7fea5d0f58": {
-    "zh-HK": "商場門口",
-    "en": "Mall entrance"
-  },
-  "kf558f1c3efa2": {
-    "zh-HK": "其他公共地點",
-    "en": "Public meeting point"
-  },
-  "kc3342d40abe0": {
-    "zh-HK": "沒有特別阻滯",
-    "en": "No delay"
-  },
-  "k73e03633b119": {
-    "zh-HK": "等候交通燈",
-    "en": "Traffic lights"
-  },
-  "k80f0921aad81": {
-    "zh-HK": "升降機輪候",
-    "en": "Lift queue"
-  },
-  "kf792b704fcd8": {
-    "zh-HK": "轉車等候",
-    "en": "Transfer"
-  },
-  "k93eea687491c": {
-    "zh-HK": "繞道或封路",
-    "en": "Detour"
-  },
-  "k42f17f5a5acd": {
-    "zh-HK": "其他",
-    "en": "Other"
-  },
-  "k79bb37372a7c": {
-    "zh-HK": "天晴",
-    "en": "Dry"
-  },
-  "kbe1425175635": {
-    "zh-HK": "下雨",
-    "en": "Rain"
-  },
-  "k37c16e5edf3d": {
-    "zh-HK": "附近",
-    "en": " vicinity"
-  },
-  "k882ab6cf8060": {
-    "zh-HK": "自訂公共起點",
-    "en": "Custom public point"
-  },
-  "k9148ebe59ba9": {
-    "zh-HK": "天橋",
-    "en": "Footbridge"
-  },
-  "k1dfa1cffa2f2": {
-    "zh-HK": "隧道",
-    "en": "Underpass"
-  },
-  "kc1e9684abf5f": {
-    "zh-HK": "扶手電梯",
-    "en": "Escalator"
-  },
-  "kf05d635b0435": {
-    "zh-HK": "升降機",
-    "en": "Lift"
-  },
-  "kd98c989d88fa": {
-    "zh-HK": "斜道",
-    "en": "Ramp"
-  },
-  "kd7595cfcfee7": {
-    "zh-HK": "樓梯",
-    "en": "Stairs"
-  },
-  "kd59c3e60d226": {
-    "zh-HK": "樓梯升降台",
-    "en": "Platform lift"
-  },
-  "kd753952a1dd2": {
-    "zh-HK": "有燈過路處",
-    "en": "Signal"
-  },
-  "k3290dcbfc13f": {
-    "zh-HK": "斑馬線",
-    "en": "Zebra crossing"
-  },
-  "ke45383da5050": {
-    "zh-HK": "過路處",
-    "en": "Crossing"
-  },
-  "k0b61ab9f4a90": {
-    "zh-HK": "行人路",
-    "en": "Footway"
-  },
-  "ka419522e1d92": {
-    "zh-HK": "一家人分別選擇一條路。孩子指出哪裏要轉彎，成人到現場核實校門和通道。",
-    "en": "Choose two walks. Have a child describe the turns and an adult check the entrance and access on site."
-  },
-  "k58e7b9294c67": {
-    "zh-HK": "先作預測",
-    "en": "Predict"
-  },
-  "k122f582d111a": {
-    "zh-HK": "由大圍站附近出發，比較 A、B 兩個校址附近的路點。轉動立體模型，按地圖上的白點和色線解釋預測。",
-    "en": "Start near Tai Wai station. Compare A and B. Rotate the model and explain your prediction."
-  },
-  "kad60471a5234": {
-    "zh-HK": "只改一個條件",
-    "en": "Change one condition"
-  },
-  "k2ed63f1c9d26": {
-    "zh-HK": "選「避開樓梯」或模擬升降機停用。路線是否改變？把 A 複製到 B 再加入途經點，可比較同一間學校的兩條路。",
-    "en": "Avoid stairs or simulate a lift outage. Duplicate A into B and add a waypoint to compare two walks to the same school."
-  },
-  "kb839d4d975bc": {
-    "zh-HK": "在現場驗證",
-    "en": "Verify in person"
-  },
-  "ke7370903f29a": {
-    "zh-HK": "請由成人陪同。先到安全位置，才記下全程及當中等候時間。在實測簿比較來回或不同天氣的結果。",
-    "en": "Travel with an adult. Only enter times while stationary in a safe place. Record total and waiting time, then compare other days."
-  },
-  "k2629458e64ca": {
-    "zh-HK": "估算方法和圖例",
-    "en": "Method and legend"
-  },
-  "ke31c9f6c3149": {
-    "zh-HK": "圖中的梯、升、燈分別代表樓梯、升降機及有燈過路處。小圓點是校址，虛線顯示校址與路點的偏差。此段沒有計入距離。",
-    "en": "S, L and the dot mark stairs, lifts and signals. The school location is connected to its path point by an unmeasured dotted gap."
-  },
-  "k55db87a5f8fe": {
-    "zh-HK": "只供教學及試路規劃。只涵蓋七個有限範圍，路網外可能另有選擇。終點未核實為校門，室內通道、施工、開放時間、升降機及無障礙情況均須親身核實。切勿用作導航或推算派位。",
-    "en": "Planning exercise only. Routes outside the seven extracts may differ. Check gates, opening hours, construction, lifts and accessibility in person. Do not use for navigation or school placement predictions."
-  },
-  "k4729205beb6e": {
-    "zh-HK": "自行試走，未提供路網",
-    "en": "Field trial only"
-  },
-  "kf90b4236ef19": {
-    "zh-HK": "未找到相連的通道",
-    "en": "No matching path"
-  },
-  "kf342b1c0c728": {
-    "zh-HK": " 段樓梯",
-    "en": " stairs"
-  },
-  "kd9f4608645e0": {
-    "zh-HK": " 組升降機",
-    "en": " lifts"
-  },
-  "kb471b85a80d5": {
-    "zh-HK": "放學",
-    "en": "Return"
-  },
-  "kef6177a2181f": {
-    "zh-HK": "上學",
-    "en": "Out"
-  },
-  "kf4d7ef27cf93": {
-    "zh-HK": "更改路線",
-    "en": "Edit route"
-  },
-  "k5eba6f79c706": {
-    "zh-HK": "校門路點",
-    "en": "Gate point"
-  },
-  "kf2ac0cce70a0": {
-    "zh-HK": "途經點",
-    "en": "Via"
-  },
-  "kb20842154e00": {
-    "zh-HK": "路程、時間及露天距離不變。",
-    "en": "No change in distance, time or exposure."
-  },
-  "k74f343f53e70": {
-    "zh-HK": "與上次設定比較",
-    "en": "Change"
-  },
-  "k183d0b7a2226": {
-    "zh-HK": "露天 ",
-    "en": "Open "
-  },
-  "kb4fe45d7840d": {
-    "zh-HK": "校址附近的路點，請實地核對校門。",
-    "en": "Check the gate on site. Routes end near the school."
-  },
-  "kab4566768514": {
-    "zh-HK": "親子挑戰",
-    "en": "Challenge"
-  },
-  "k496f917feba6": {
-    "zh-HK": "搜尋學校",
-    "en": "Schools"
-  },
-  "kf652a73fbe9f": {
-    "zh-HK": "路網模型，方向鍵平移，左右方括號旋轉",
-    "en": "Model. Pan with arrow keys and rotate with brackets."
-  },
-  "kcd08fecb6050": {
-    "zh-HK": "平面",
-    "en": "Plan"
-  },
-  "k8c3035ed021f": {
-    "zh-HK": "立體",
-    "en": "3D"
-  },
-  "kac62d875476d": {
-    "zh-HK": "放大",
-    "en": "Zoom in"
-  },
-  "kbc5d648cf04c": {
-    "zh-HK": "縮小",
-    "en": "Zoom out"
-  },
-  "k746540966b68": {
-    "zh-HK": "重置視角",
-    "en": "Reset view"
-  },
-  "k1998a205aae0": {
-    "zh-HK": "輕觸地圖設定",
-    "en": "Tap a path for"
-  },
-  "kd3d396dc16b0": {
-    "zh-HK": "只顯示街區，未提供所選校址的路線",
-    "en": "District only. No map for selected schools."
-  },
-  "k285baa853181": {
-    "zh-HK": "拖動平移",
-    "en": "Drag to pan"
-  },
-  "k4351d58476e2": {
-    "zh-HK": "拖動旋轉 · 路線示意",
-    "en": "Drag to orbit · Planning model"
-  },
-  "kc242f47ac9c3": {
-    "zh-HK": "沿路查看",
-    "en": "Trace the route"
-  },
-  "kdeca84fd002e": {
-    "zh-HK": "沿路查看",
-    "en": "Trace path"
-  },
-  "kf66c6e814cfa": {
-    "zh-HK": "上升",
-    "en": "Ascent"
-  },
-  "k6089f671c361": {
-    "zh-HK": "有蓋",
-    "en": "Covered"
-  },
-  "ka2a9a9211559": {
-    "zh-HK": "露天",
-    "en": "Open"
-  },
-  "k47dd30574985": {
-    "zh-HK": "不詳",
-    "en": "Unknown"
-  },
-  "kceb026253e36": {
-    "zh-HK": "校址在路網以外。可先記錄試走時間，再比較兩份實測。",
-    "en": "This site is outside the extracts. Compare two timed walks in the log."
-  },
-  "k0d87532d342a": {
-    "zh-HK": "在此範圍及條件下找不到路線。請移動路點或放寬條件。",
-    "en": "No route for these conditions. Move a point or revise the filters."
-  },
-  "kaaf97957e4da": {
-    "zh-HK": "兩條上學路",
-    "en": "Compare walks"
-  },
-  "kce5bf65a2d7a": {
-    "zh-HK": "估算設定",
-    "en": "Estimates"
-  },
-  "k39e159c2b38b": {
-    "zh-HK": "避開樓梯",
-    "en": "No stairs"
-  },
-  "kbc1b2d7a0582": {
-    "zh-HK": "偏好有蓋",
-    "en": "Prefer cover"
-  },
-  "k61706b883f1d": {
-    "zh-HK": "停用升降機",
-    "en": "No lifts"
-  },
-  "k506b314f9b37": {
-    "zh-HK": "估算",
-    "en": "Estimate"
-  },
-  "kb2e0d140b4d2": {
-    "zh-HK": "當中等候",
-    "en": "incl. waits"
-  },
-  "k54846a4b2536": {
-    "zh-HK": "請用實測結果比較。",
-    "en": "Use measured times."
-  },
-  "k88ad0a0ad4ad": {
-    "zh-HK": "記錄實地試走",
-    "en": "Time this walk"
-  },
-  "ka6f175987c98": {
-    "zh-HK": "編輯路點",
-    "en": "Edit stops"
-  },
-  "k7fecb74f19ac": {
-    "zh-HK": "移除途經點",
-    "en": "Remove stop"
-  },
-  "k2eb48addad05": {
-    "zh-HK": "複製至",
-    "en": "Copy to"
-  },
-  "kd2bd3dd383b8": {
-    "zh-HK": "部分通道未有街名。",
-    "en": "Some paths have no street name."
-  },
-  "kb8525b4c833e": {
-    "zh-HK": "校址與所選路點直線相距約",
-    "en": "Gap to the school location"
-  },
-  "k469573b4804c": {
-    "zh-HK": "虛線部分不計入估算。",
-    "en": "Dotted gap excluded."
-  },
-  "k951a6e307ad3": {
-    "zh-HK": "路線包含室內、有限時或定位待核對的通道。",
-    "en": "Check indoor, restricted or uncertain sections. "
-  },
-  "k680e1bc2254b": {
-    "zh-HK": "沒有樓梯也不代表輪椅可以通行。路網只供試路規劃，切勿用作導航。",
-    "en": "Step-free results do not establish accessibility. For planning only. Never rely on this for navigation."
-  },
-  "kdd803c7082d3": {
-    "zh-HK": "路線設定",
-    "en": "Choose stops"
-  },
-  "k04d4ab7063f5": {
-    "zh-HK": "公共集合點",
-    "en": "Meeting point"
-  },
-  "kd35256d32ed9": {
-    "zh-HK": "自訂路點",
-    "en": "Placed point"
-  },
-  "kd872e7a52639": {
-    "zh-HK": "校址附近",
-    "en": "School vicinity"
-  },
-  "k867cad1e9a18": {
-    "zh-HK": "方向",
-    "en": "Direction"
-  },
-  "k244fd3b4debc": {
-    "zh-HK": "上學 · 前往校門",
-    "en": "To school"
-  },
-  "k54a63e43a8c5": {
-    "zh-HK": "放學 · 前往集合點",
-    "en": "From school"
-  },
-  "k5747c9c7a3f2": {
-    "zh-HK": "另選學校",
-    "en": "Other school"
-  },
-  "kb7c90cee849e": {
-    "zh-HK": "返回街區模型",
-    "en": "Use map again"
-  },
-  "k577705a5ae19": {
-    "zh-HK": "集合點是地標附近的公共路點。從地圖移動路點，核對實際出入口。請勿使用住址。",
-    "en": "These are nearby path points. Adjust on the map and check the actual gate. Keep home addresses private."
-  },
-  "ka4c8f11ef867": {
-    "zh-HK": "更新路線",
-    "en": "Update walk"
-  },
-  "kef5dad1bdb61": {
-    "zh-HK": "選擇校址",
-    "en": "Select a school"
-  },
-  "ke279a7428005": {
-    "zh-HK": "輸入中英文校名或街道",
-    "en": "Name or street"
-  },
-  "k29979f0cdbe4": {
-    "zh-HK": "校名或街道",
-    "en": "School or street"
-  },
-  "kd0bb7a624b1c": {
-    "zh-HK": "地區",
-    "en": "District"
-  },
-  "kdd225622abee": {
-    "zh-HK": "全港",
-    "en": "All"
-  },
-  "k9731e1ed1bd4": {
-    "zh-HK": "學段",
-    "en": "Level"
-  },
-  "k9194dffe6ada": {
-    "zh-HK": "全部",
-    "en": "All"
-  },
-  "k95dd58b2889d": {
-    "zh-HK": "小學",
-    "en": "Primary"
-  },
-  "kebbefdca2f15": {
-    "zh-HK": "中學",
-    "en": "Secondary"
-  },
-  "k48dc9be7efbc": {
-    "zh-HK": "七個街區可預覽路線，其他地區可用實測簿比較。轉換街區會更換地圖上的兩條路，已儲存的實測不變。",
-    "en": "Seven areas have path maps. Time other walks in the log. Changing areas resets mapped stops but keeps saved trials."
-  },
-  "k81162263dfa2": {
-    "zh-HK": " 筆紀錄",
-    "en": " records"
-  },
-  "k55b2d53edaed": {
-    "zh-HK": "路網",
-    "en": "Map"
-  },
-  "k55125e7d9205": {
-    "zh-HK": "實測",
-    "en": "Log"
-  },
-  "keb638459bca3": {
-    "zh-HK": "找不到校址。請試用部分校名。",
-    "en": "Try part of the name."
-  },
-  "k703b8191ac97": {
-    "zh-HK": "調整比較假設",
-    "en": "Walking assumptions"
-  },
-  "k04f570b60a79": {
-    "zh-HK": "步速（米／分鐘）",
-    "en": "Speed (m/min)"
-  },
-  "kbf7f9a54f18a": {
-    "zh-HK": "每次等燈（秒）",
-    "en": "Signal wait (s)"
-  },
-  "kc48f7f9f02eb": {
-    "zh-HK": "等候升降機（秒）",
-    "en": "Lift wait (s)"
-  },
-  "k0cfe4a67c64d": {
-    "zh-HK": "排除室內、限時及定位不確定通道",
-    "en": "Exclude indoor, restricted and uncertain links"
-  },
-  "k969a8904ac2e": {
-    "zh-HK": "還原預設",
-    "en": "Defaults"
-  },
-  "ke3ebd6170f94": {
-    "zh-HK": "重新比較",
-    "en": "Compare"
-  },
-  "k73eb43ef7c46": {
-    "zh-HK": "由集合點到校門，實際要多久？",
-    "en": "How long did it take?"
-  },
-  "kcc694ed5ec25": {
-    "zh-HK": "改路線",
-    "en": "Edit route"
-  },
-  "ke01bf2b39941": {
-    "zh-HK": "全程時間，包括等候",
-    "en": "Total including waits"
-  },
-  "k25060893f426": {
-    "zh-HK": "開始計時",
-    "en": "Start"
-  },
-  "k81c7e27d6b2c": {
-    "zh-HK": "開始等候",
-    "en": "Start wait"
-  },
-  "k728659c085eb": {
-    "zh-HK": "清除計時",
-    "en": "Reset timer"
-  },
-  "kc6305979912c": {
-    "zh-HK": "由成人陪同，請在安全位置操作。也可到達後直接輸入時間。",
-    "en": "Travel with an adult. Operate only while safely stopped, or enter the times after arriving."
-  },
-  "k8abeb37a0216": {
-    "zh-HK": "全程（分鐘）",
-    "en": "Total (minutes)"
-  },
-  "k38593348fb27": {
-    "zh-HK": "當中等候（分鐘）",
-    "en": "Waiting (minutes)"
-  },
-  "ka3e7c7f11f3e": {
-    "zh-HK": "天氣",
-    "en": "Weather"
-  },
-  "kd3f89a99b2fc": {
-    "zh-HK": "主要阻滯",
-    "en": "Delay"
-  },
-  "k10d087dceff4": {
-    "zh-HK": "已在現場核對校門及通道",
-    "en": "I verified the gate and access on site"
-  },
-  "kca891b8c3f47": {
-    "zh-HK": "加入實測簿",
-    "en": "Log walk"
-  },
-  "k0e1ba4b0742e": {
-    "zh-HK": "實地核對",
-    "en": "Field checks"
-  },
-  "k6ae93bec6967": {
-    "zh-HK": "預計至校址附近",
-    "en": "Estimated to nearby path"
-  },
-  "k0d0a0dbfbf49": {
-    "zh-HK": "未有估算",
-    "en": "No estimate"
-  },
-  "kbaaf0aa741d1": {
-    "zh-HK": "上學和放學是否使用同一校門？",
-    "en": "Is the same gate open for both journeys?"
-  },
-  "k3cec1a75cb9a": {
-    "zh-HK": "若需要升降機，開放時間合適嗎？",
-    "en": "Can we use the lift at that time?"
-  },
-  "k3bca68526eb7": {
-    "zh-HK": "下雨或轉車時，在哪裏等候？",
-    "en": "Where will we wait if it rains?"
-  },
-  "k5b856b90bace": {
-    "zh-HK": "這條路的實測",
-    "en": "Same walk"
-  },
-  "kd5381a3aed73": {
-    "zh-HK": "次紀錄 · 中位數",
-    "en": "trials · median"
-  },
-  "k260429caa92b": {
-    "zh-HK": "比較及交接",
-    "en": "Compare logs"
-  },
-  "k4f334abbb0b9": {
-    "zh-HK": "交接給下一位接送者",
-    "en": "Pass it on"
-  },
-  "k2cecd8542fa0": {
-    "zh-HK": "放學",
-    "en": "After school"
-  },
-  "k24e204c5f532": {
-    "zh-HK": "上學",
-    "en": "To school"
-  },
-  "k5790d587bcbc": {
-    "zh-HK": "估算至路點",
-    "en": "Estimate"
-  },
-  "ke79c83e13559": {
-    "zh-HK": "實測中位數",
-    "en": "Median trial"
-  },
-  "kb22c4fb58f9d": {
-    "zh-HK": "次試走",
-    "en": "walks"
-  },
-  "kf590a8b7fa08": {
-    "zh-HK": "現場核對過校門",
-    "en": "Gate checked"
-  },
-  "k5bb04f4387f3": {
-    "zh-HK": "校門仍待核對",
-    "en": "Check the gate"
-  },
-  "k7398de3205ee": {
-    "zh-HK": "加入實測",
-    "en": "Add trial"
-  },
-  "kdb9c564878ad": {
-    "zh-HK": "兩條路的實測中位數相同。",
-    "en": "The median times match."
-  },
-  "k9900020fd654": {
-    "zh-HK": "的實測中位數較短，相差 ",
-    "en": "has a shorter median by "
-  },
-  "k4738676a44d5": {
-    "zh-HK": "兩條路都有紀錄後才可比較。",
-    "en": "Time both walks to compare."
-  },
-  "k191e7261e605": {
-    "zh-HK": "只比較相同路點及設定的紀錄。請另核對天氣、等候和校門。",
-    "en": "Only records with matching settings count. Consider weather, waits and gates."
-  },
-  "k269f0c71adae": {
-    "zh-HK": "所有實測",
-    "en": "All trials"
-  },
-  "ka4f281e5210a": {
-    "zh-HK": "製作交接卡",
-    "en": "Make handover"
-  },
-  "k176cac37ccb6": {
-    "zh-HK": "已核對校門",
-    "en": "Gate checked"
-  },
-  "kbcc4b5771924": {
-    "zh-HK": "未核對校門",
-    "en": "Gate unknown"
-  },
-  "kecf64ae47df9": {
-    "zh-HK": "等候",
-    "en": "Wait"
-  },
-  "kb843472a7900": {
-    "zh-HK": "移除此紀錄",
-    "en": "Remove trial"
-  },
-  "kbf6631d6fafa": {
-    "zh-HK": "還沒有實測。先用空白交接卡到現場試走。",
-    "en": "No timed walks yet. Bring a blank card on site."
-  },
-  "k4eaecd20417f": {
-    "zh-HK": "等候",
-    "en": "Waiting"
-  },
-  "kf6154168cc6b": {
-    "zh-HK": "停止並填入",
-    "en": "Stop and fill"
-  },
-  "kee46ab7b757d": {
-    "zh-HK": "繼續",
-    "en": "Resume"
-  },
-  "kb44ba21b172b": {
-    "zh-HK": "結束等候",
-    "en": "End wait"
-  },
-  "k06db8a614885": {
-    "zh-HK": "請靠近行人通道選點。",
-    "en": "Choose a point closer to the path."
-  },
-  "k5c741b2b6099": {
-    "zh-HK": "請選擇另一個路點。",
-    "en": "Choose another point."
-  },
-  "k9019de5d4611": {
-    "zh-HK": "暫停",
-    "en": "Pause"
-  },
-  "k99bae71e8604": {
-    "zh-HK": "沿路查看",
-    "en": "Trace route"
-  },
-  "k7cd1e785d243": {
-    "zh-HK": "樓梯 ",
-    "en": "Stairs "
-  },
-  "k919908e8bac3": {
-    "zh-HK": "升降機 ",
-    "en": "Lifts "
-  },
-  "kf47fe7966d48": {
-    "zh-HK": "燈位 ",
-    "en": "Signals "
-  },
-  "k085de0693b8b": {
-    "zh-HK": "未有路網估算",
-    "en": "No estimate"
-  },
-  "k8016a4897090": {
-    "zh-HK": "實測中位數",
-    "en": "Timed median"
-  },
-  "ka2e37d47d7d0": {
-    "zh-HK": " 次",
-    "en": " trials"
-  },
-  "k44cfdc4817e8": {
-    "zh-HK": "曾核對校門",
-    "en": "Gate checked"
-  },
-  "k153b3d968106": {
-    "zh-HK": "校門待核對",
-    "en": "Gate unknown"
-  },
-  "k7772b156b7d4": {
-    "zh-HK": "全程 ______ 分鐘　等候 ______ 分鐘　□ 已核對校門",
-    "en": "Total ____ min   Wait ____ min   □ Gate checked"
-  },
-  "kc20b534834c6": {
-    "zh-HK": "上學路線交接卡",
-    "en": "School walk handover"
-  },
-  "k2d79ec8d3268": {
-    "zh-HK": "只供試路規劃 · 必須實地核對校門及通道",
-    "en": "Planning only · check entrances and access on site"
-  },
-  "kddf7e3b223ee": {
-    "zh-HK": "兩點之間的虛線為未計算的校址偏差。灰白路網只供示意，不能代替導航。",
-    "en": "Dotted approach excluded. This plan is not a navigation aid."
-  },
-  "k43754d2713cb": {
-    "zh-HK": "每分鐘步行 ",
-    "en": "Speed "
-  },
-  "k39493dd37fa5": {
-    "zh-HK": "等燈 ",
-    "en": "Signal "
-  },
-  "k9387a9ef3faa": {
-    "zh-HK": "等升降機 ",
-    "en": "Lift "
-  },
-  "kf1fd3db14035": {
-    "zh-HK": "偏好有蓋",
-    "en": "Cover"
-  },
-  "kb9a83527c325": {
-    "zh-HK": "只用室外等通道",
-    "en": "Outdoor filter"
-  },
-  "k1e71db01b96b": {
-    "zh-HK": "另約集合處 __________________________　遇雨備案 __________________________",
-    "en": "Backup meeting point __________________  Rain plan __________________"
-  },
-  "k3af562eac1fb": {
-    "zh-HK": "選擇街區",
-    "en": "Choose a neighbourhood"
-  },
-  "ke97ccdfcd9dd": {
-    "zh-HK": "筆校址",
-    "en": "sites"
-  },
-  "ke0e26bb764ea": {
-    "zh-HK": "段通道",
-    "en": "links"
-  },
-  "kb0bee9a38455": {
-    "zh-HK": "更換街區會重設兩條路線，保留已儲存的實測。",
-    "en": "Switching areas resets both walks and keeps saved trials."
-  },
-  "kc1254c45af2f": {
-    "zh-HK": "已複製。加入途經點，試走另一條路。",
-    "en": "Copied. Add a waypoint to try a different path."
-  },
-  "kc281a272f134": {
-    "zh-HK": "請填寫全程及等候時間。等候時間不可超過全程。",
-    "en": "Enter a total up to six hours. Waiting cannot exceed it."
-  },
-  "k710202433f57": {
-    "zh-HK": "已有 50 次紀錄，請先匯出或移除舊紀錄。",
-    "en": "Save or remove a trial before adding a new one."
-  },
-  "k6daa98ee0cb3": {
-    "zh-HK": "移除這次實測？",
-    "en": "Remove this trial?"
-  },
-  "kca30f18b3cd2": {
-    "zh-HK": "移除",
-    "en": "Remove"
-  },
-  "k820293e18d37": {
-    "zh-HK": "比較路線",
-    "en": "Routes"
-  },
-  "k7a32c9c36211": {
-    "zh-HK": "實地試走",
-    "en": "Time walk"
-  },
-  "k31e0048b7a98": {
-    "zh-HK": "實測簿",
-    "en": "Logbook"
-  },
-  "kc1589fd97ade": {
-    "zh-HK": "交接卡",
-    "en": "Handover card"
-  }
-}
-
 // The two languages of the shared desk and the authored task prompts.
 export const dd365Texts = {
   'zh-HK': {
+    leadIn: '課堂安排',
+    clarify: '學生卡住時',
+    exitCheck: '離堂前',
+    planExtra: '按時長帶領、追問及評估',
+    overlayTrial: '開啟疊圖實驗',
+    notebookName: '我的練習',
+    bookName: '插圖冊',
+    practiceHint: '插圖冊與練習答案分開儲存。核對和解析不會傳給老師。',
+    numberScope: '派題會帶入這組數值。筆畫、練習和答案不會傳送。',
+    customActivity: '按題目所示的數值推算，只改一項數值再比較。',
+    storyName: '紙偶故事',
+    filmName: '剪接室電影',
+    storySeparate: '故事和電影分開儲存。請返回相應的片場開啟作品。',
+    alsoOpen: '還有另一份作品未儲存',
+    evidenceFull: '證據欄空間不足。請先縮短原有文字。',
+    useReading: '帶入這次觀察',
+    quick: '回答',
+    lab: '探究',
+    labTitle: '我的探究',
+    lessonPlan: '教師教案',
+    planPrint: '預覽及下載教案',
+    coaching: '帶領方法',
+    tryLocal: '另開學生頁試做',
+    openPrompt: '回到題目',
+    drafts: '尚未儲存的回答',
+    myTask: '老師的題目',
+    otherStep: '切換題目',
+    optional: '選填',
+    moreEvidence: '補充做法和證據',
+    returnFile: '請經老師指定的渠道交回這份 PDF。',
+    checkProject: '請到「下載項目」查看最新的作品檔。若已取消，請重新儲存。',
+    checkResponse: '請先在「下載項目」找到這份功課 PDF。取消了下載？請再試一次。',
+    confirmed: '已找到作品檔',
+    confirmPdf: '已找到這份 PDF',
+    stillWorking: '尚未儲存',
+    checked: '已確認保留這個版本。',
+    returnNotice: '請將這份 PDF 交給老師。',
+    noAuto: '離開前請儲存進度。下次按「開啟舊作」選取作品檔。',
+    privateReturn: '只會下載這一題的回答。其他題目的草稿保留在本頁。',
+    startHere: '開始試驗',
+    labWrite: '記下發現',
+    typeGame: '遊戲',
+    typeStudio: '創作實驗',
+    typeTool: '學習工具',
+    typeLab: '探究實驗室',
+    caseLabel: '題號',
+    answersOnly: '作品和功課分開儲存。',
+    checkEdit: '這份回答有新改動，請重新下載。',
+    again: '稍後確認',
+    reviewOnly: '這份功課只供閱讀比較。',
+    privateSave: '作品檔留給自己，下次可在這裏繼續。',
+    pendingHint: '尚有未儲存的內容。離開前請保留最新版本。',
+    typedTask: '以下是舊作的題目，活動畫面維持不變。',
+    outOfStep: '另一個題目',
+    legacyPrompt: '舊作沒有題目。開啟後請核對目前題目。',
+    assignmentNote: '學生頁會固定顯示這一步。投影轉頁不會替學生更改功課。',
+    previewTitle: '列印預覽',
+    printBack: '返回',
+    saveHTML: '下載 HTML',
+    noPrint: '未能開啟列印視窗。請直接下載 PDF。',
+    printHint: '可直接下載圖像版 PDF。如需選取文字，請下載 HTML 或使用系統列印。',
+    systemPrint: '系統列印',
+    savePDF: '下載 PDF',
+    pdfError: '未能建立 PDF。請下載 HTML，以瀏覽器開啟後列印。',
+    moveHere: '轉至本頁',
+    moveHint: '將投影移至本頁，保留步驟、計時及筆畫。',
+    circleTopic: '預設課題 · 圓與直線（弦長）',
+    presetScope: '按目前題號的原始設定派題。自訂數值、筆畫和學生答案會留在本頁。',
     graphics: '繪圖方式',
     flat: '另開輕量版',
     depth: '另開立體版',
@@ -1180,7 +172,7 @@ export const dd365Texts = {
     disabled: '目前沒有可以復原的步驟。',
     original: '原有工具',
     files: '檔案',
-    desk: '教學',
+    desk: '教師備課',
     close: '關閉',
     return: '返回活動',
     done: '完成',
@@ -1189,9 +181,9 @@ export const dd365Texts = {
     frameOnly: '課堂工具已切換為繁體中文，原有教材保留原文。',
     fullLang: '已切換至繁體中文。',
     room: '教師桌',
-    plan: '備課',
+    plan: '教案',
     send: '派題',
-    review: '看回應',
+    review: '看功課',
     team1: '個人',
     team2: '二人一組',
     team3: '小組',
@@ -1225,7 +217,7 @@ export const dd365Texts = {
     question: '本節問題',
     penHint: '在題目上畫線，或點選起點和終點。切換步驟後可返回查看。',
     presentHint: '投影只顯示預設題目和課堂筆畫。請在返回教學頁前停止分享螢幕。',
-    blocked: '視窗未能開啟。請選「在本頁投影」。',
+    blocked: '視窗未能開啟。請選「投影題目」在本頁投影。',
     onPage: '結束後返回本頁活動。',
     showWork: '示範目前作品',
     showWorkHint: '這會顯示作品現有內容。請先檢查姓名、相片和答案。',
@@ -1233,63 +225,67 @@ export const dd365Texts = {
     more: '教學提示與資料',
     expected: '學習成果',
     check: '課前留意',
-    choose: '選擇開場步驟',
-    handout: '下載任務紙',
-    print: '列印或另存 PDF',
+    choose: '指定學生步驟',
+    handout: '另存網頁版任務紙',
+    print: '預覽任務紙與 PDF',
     assignBody: '學生開啟後會看見所選步驟，然後進入相同的活動示例。',
     link: '複製題目連結',
     qr: '學生題目二維碼',
-    noLink: '這個版本只在本機使用。請投影題目或下載任務紙交給學生。',
-    noState: '連結只包含預設步驟，不會傳送目前作品、姓名或答案。學生仍須有權使用學校入口。',
+    noLink: '本機版可另開學生頁試做，或下載任務紙。其他裝置請使用學校入口。',
+    noState: '只分享活動、題號和步驟。學生不會看到這裏的作品或回答。',
     copied: '已複製題目連結。',
     selectLink: '請複製已選取的網址。',
     openTask: '開始活動',
     safety: '不含作答資料',
-    taskHint: '活動後，在「檔案」開啟「學習卡」，寫下自己的發現。',
-    filesTitle: '作品與學習卡',
-    work: '目前作品',
-    continue: '繼續編輯',
-    save: '下載工作檔',
-    open: '開啟工作檔',
-    solo: '課堂紀錄',
-    card: '學習卡',
-    cardHint: '寫下觀察，下載後交給老師。',
-    fileHint: '工作檔和學習卡用途不同。離開前請另存所需檔案。',
-    noFile: '目前畫面可另存學習卡。',
-    tip: '只保留在這個分頁，不會自動交給老師。',
-    safe: '毋須填寫姓名。請避免寫入個人資料。',
-    a0: '我的想法',
-    a1: '我做了甚麼',
-    a2: '我的證據',
-    ph0: '我原先認為……',
-    ph1: '我改動了……',
-    ph2: '我觀察到……因此……',
-    openCard: '開啟學習卡',
-    downloadCard: '下載學習卡',
-    printCard: '列印學習卡',
-    workCard: '交給老師的檔案為 .dd365card。原有作品請另存工作檔。',
-    nothing: '請先寫下一項觀察。',
-    wrong: '這份學習卡不適用。請核對作品編號、活動和檔案內容。',
-    replace: '用檔案取代現有學習卡？',
-    replaceHint: '目前這張學習卡的內容將會被取代，課堂作品維持不變。',
+    taskHint: '先完成活動，再按「回答」寫下發現。下載功課 PDF 後，按老師指定的方法交回。',
+    filesTitle: '我的作品與功課',
+    work: '匯出作品',
+    continue: '留給自己，下次繼續',
+    save: '儲存進度',
+    open: '開啟舊作',
+    solo: '交給老師',
+    card: '回答與交功課',
+    cardHint: '看題目，寫下發現，下載功課 PDF。',
+    fileHint: '作品檔可在這裏重新編輯，可能包含私人資料。功課 PDF 只收錄題目和回答。',
+    noFile: '這個活動可下載書面回答。',
+    tip: '本頁不會自動儲存或交功課。',
+    safe: '請勿填寫姓名或個人資料。',
+    a0: '我的回答',
+    a1: '我怎樣試',
+    a2: '我看到的證據',
+    ph0: '我認為……因為……',
+    ph1: '我試過……',
+    ph2: '我看到……',
+    openCard: '開啟之前的回答',
+    downloadCard: '下載功課 PDF',
+    printCard: '預覽',
+    workCard: '請自行將原來的 PDF 交給老師。它不包含相片、錄音或可編輯的作品。',
+    numberedCard: 'Safari 加上編號的副本（如 .dd365card-2）可直接開啟，毋須改名。',
+    nothing: '請先寫下你的回答。',
+    wrong: '請選取本活動下載的功課 PDF 或舊版回答檔。',
+    replace: '取代這一題的回答？',
+    replaceHint: '未儲存的文字將被取代。其他題目和作品不會改變。',
     confirm: '確認取代',
     ready: '已建立下載，請檢查下載資料夾。',
-    opened: '已開啟本作品的學習卡。',
-    reviewTitle: '比較同一題的回應',
-    collect: '開啟學生學習卡',
-    moreCards: '加入學習卡',
-    how: '請學生從「檔案」下載學習卡，經學校原有渠道交回。可一次選取多份檔案，在本機並排閱讀。',
-    accepts: '只讀取本活動的 .dd365card，每次課堂最多 50 份。關閉分頁後清除。',
+    opened: '已開啟回答。',
+    reviewStudents: '比較學生的回答',
+    unrecordedPrompt: '這份舊作沒有記錄題目。',
+    restoreStepHint: '將開啟以下題目和回答。活動畫面維持不變。',
+    reviewTitle: '比較學生的回答',
+    collect: '開啟學生功課',
+    moreCards: '再加入',
+    how: '學生按「回答」下載功課 PDF，經學校原有渠道交回。可直接閱讀 PDF，或一次選取多份在這裏比較。',
+    accepts: '可讀取本活動的原始功課 PDF 和舊版回答檔，最多 50 份。列印或轉存後的 PDF 只能閱讀。關閉分頁後清除。',
     loaded: '已讀取',
     omit: '未能加入',
-    badGroup: '只接受本活動的有效學習卡。請核對檔案、大小和數量。',
+    badGroup: '請核對活動和檔案。每次最多 50 份，請使用原始功課 PDF。',
     clearGroup: '清除這批回應',
     areYouSure: '從本頁清除全部回應？',
     stillThere: '原來下載的檔案不會刪除。',
     clear: '清除',
     blank: '未填寫',
     side: '選兩份並排閱讀',
-    response: '學習卡',
+    response: '回答',
     prevCard: '上一份',
     nextCard: '下一份',
     error: '這個操作暫時未能使用，請查看原有工具。',
@@ -1301,7 +297,7 @@ export const dd365Texts = {
     guide: '操作說明',
     shortcuts: '投影時可用左右鍵轉頁、空白鍵計時、P 鍵畫線、Esc 鍵離開。',
     fileClass: '下載及分享',
-    report: '學習卡摘要',
+    report: '功課摘要',
     take: '用此步驟開始',
     join: '學生預覽',
     manual: '返回教師桌',
@@ -1310,6 +306,74 @@ export const dd365Texts = {
     tag: '課堂',
   },
   en: {
+    leadIn: 'How to run it',
+    clarify: 'If pupils get stuck',
+    exitCheck: 'Before pupils leave',
+    planExtra: 'Pacing, prompts and assessment',
+    overlayTrial: 'Open overlay experiment',
+    notebookName: 'My practice',
+    bookName: 'Diagram book',
+    practiceHint: 'Save diagram books and practice answers separately. Checking and explanations stay private.',
+    numberScope: 'The task includes these values. Drawings, practice and answers stay private.',
+    customActivity: 'Use the values on this question. Change one variable at a time.',
+    storyName: 'Puppet story',
+    filmName: 'Edited film',
+    storySeparate: 'Save the story and edited film separately. Open each in the studio where you made it.',
+    alsoOpen: 'Another project still needs saving',
+    evidenceFull: 'Shorten your existing evidence to make room.',
+    useReading: 'Include this observation',
+    quick: 'Answer',
+    lab: 'Explore',
+    labTitle: 'My investigation',
+    lessonPlan: 'Teaching plan',
+    planPrint: 'Preview lesson plan',
+    coaching: 'How to lead',
+    tryLocal: 'Try in a student tab',
+    openPrompt: 'Back to question',
+    drafts: 'Unsaved responses',
+    myTask: 'My task',
+    otherStep: 'Change question',
+    optional: 'Optional',
+    moreEvidence: 'Add method and evidence',
+    returnFile: 'Return this PDF through your usual school channel.',
+    checkProject: 'Check Downloads for the latest project. Save again if you cancelled.',
+    checkResponse: 'Find this PDF in Downloads. If you cancelled, try again.',
+    confirmed: 'I found the file',
+    confirmPdf: 'I found the PDF',
+    stillWorking: 'Unsaved',
+    checked: 'This copy is confirmed.',
+    returnNotice: 'Now send the file to your teacher.',
+    noAuto: 'Save before leaving. Use Open project next time.',
+    privateReturn: 'Only this question is downloaded. Other drafts stay in the tab.',
+    startHere: 'Try it',
+    labWrite: 'Record a finding',
+    typeGame: 'Game',
+    typeStudio: 'Creative studio',
+    typeTool: 'Learning tool',
+    typeLab: 'Learning lab',
+    caseLabel: 'Case',
+    answersOnly: 'Project and response are saved separately.',
+    checkEdit: 'The response changed. Download a new copy.',
+    again: 'Later',
+    reviewOnly: 'Review only.',
+    privateSave: 'Keep the project file for your next visit.',
+    pendingHint: 'Save your latest changes before leaving.',
+    typedTask: 'Showing the prompt from a saved response. The activity stays as it was.',
+    outOfStep: 'Different question',
+    legacyPrompt: 'This old file has no question. Verify the current task after opening.',
+    assignmentNote: 'Student tabs keep the assigned step when the board advances.',
+    previewTitle: 'Print preview',
+    printBack: 'Back',
+    saveHTML: 'Save HTML',
+    noPrint: 'Could not open a print dialog. Save the PDF instead.',
+    printHint: 'The PDF is an image. For selectable text, save HTML or use system print.',
+    systemPrint: 'Print',
+    savePDF: 'Save PDF',
+    pdfError: 'Could not create a PDF. Open the saved HTML in a browser to print it.',
+    moveHere: 'Move here',
+    moveHint: 'Move the board here with its step, timer and marks.',
+    circleTopic: 'Preset · Circle and line (chord length)',
+    presetScope: 'Assigns the original case. Custom values, drawing and responses stay here.',
     graphics: 'Rendering',
     flat: 'Open a lighter view',
     depth: 'Open the 3D view',
@@ -1333,7 +397,7 @@ export const dd365Texts = {
     disabled: 'There is nothing to undo yet.',
     original: 'Original tools',
     files: 'Files',
-    desk: 'Teach',
+    desk: 'For teachers',
     close: 'Close',
     return: 'Back to activity',
     done: 'Done',
@@ -1378,7 +442,7 @@ export const dd365Texts = {
     question: 'Lesson question',
     penHint: 'Draw, or tap two endpoints. Your marks stay with this step.',
     presentHint: 'The board shows preset prompts and marks only. Stop sharing before you return to the desk.',
-    blocked: 'Window unavailable. Choose Present here.',
+    blocked: 'Window unavailable. Choose Present to use this page.',
     onPage: 'Return to this activity after presenting.',
     showWork: 'Show current work',
     showWorkHint: 'The current work will be visible. Check names, photos and answers first.',
@@ -1387,56 +451,60 @@ export const dd365Texts = {
     expected: 'Outcome',
     check: 'Before class',
     choose: 'Start at',
-    handout: 'Save task sheet',
-    print: 'Print or save PDF',
+    handout: 'Save HTML sheet',
+    print: 'Preview task sheet',
     assignBody: 'Students see the chosen prompt, then enter the same example.',
     link: 'Copy task link',
     qr: 'Student task QR code',
-    noLink: 'This version is local. Present the prompt or give students the task sheet.',
-    noState:
-      'Links contain a preset step only. No session, names or answers are sent. Students need access to the site.',
+    noLink: 'Try a student tab or save a sheet here. Use the school site on other devices.',
+    noState: 'Only the activity, case and step are shared. Work and responses stay private.',
     copied: 'Link copied.',
     selectLink: 'Copy the selected address.',
     openTask: 'Start activity',
     safety: 'No responses included',
-    taskHint: 'After the activity, open Response card in Files to record a finding.',
-    filesTitle: 'Work and responses',
-    work: 'Current work',
-    continue: 'Keep editing',
-    save: 'Save project',
+    taskHint: 'Try the activity, then open Answer. Download your PDF and return it as instructed.',
+    filesTitle: 'My work',
+    work: 'Export work',
+    continue: 'Continue later',
+    save: 'Save progress',
     open: 'Open project',
-    solo: 'Class record',
-    card: 'Response card',
-    cardHint: 'Record a finding and give the file to your teacher.',
-    fileHint: 'Projects and response cards are separate. Save what you need before leaving.',
-    noFile: 'Save a response card for this activity.',
-    tip: 'Kept in this tab only. Nothing is sent automatically.',
-    safe: 'No name needed. Leave out personal details.',
-    a0: 'My prediction',
+    solo: 'For my teacher',
+    card: 'My response',
+    cardHint: 'Read the question, respond and save a PDF.',
+    fileHint: 'Projects may contain private media. Response PDFs include only the question and your answers.',
+    noFile: 'You can download a written response.',
+    tip: 'No autosave or automatic submission.',
+    safe: 'Leave out names and personal details.',
+    a0: 'My answer',
     a1: 'What I tried',
     a2: 'My evidence',
-    ph0: 'At first I thought…',
-    ph1: 'I changed…',
-    ph2: 'I noticed… so…',
-    openCard: 'Open response',
-    downloadCard: 'Save response',
-    printCard: 'Print response',
-    workCard: 'Give the .dd365card file to your teacher. Save the project separately.',
-    nothing: 'Add one observation first.',
-    wrong: 'This card cannot be used here. Check the activity and the file.',
-    replace: 'Replace this response with the selected file?',
-    replaceHint: 'Only the response card will be replaced. Your activity stays intact.',
+    ph0: 'I think … because …',
+    ph1: 'I tried …',
+    ph2: 'I observed …',
+    openCard: 'Open a response',
+    downloadCard: 'Download PDF',
+    printCard: 'Preview',
+    workCard: 'Return the original PDF yourself. It contains no project, photos or voice recordings.',
+    numberedCard: 'You can open numbered Safari copies such as .dd365card-2 without renaming them.',
+    nothing: 'Write your answer first.',
+    wrong: 'Choose a response PDF or legacy response from this activity.',
+    replace: 'Replace this answer?',
+    replaceHint: 'Unsaved text for this question will be replaced. Other tasks and projects stay intact.',
     confirm: 'Replace',
     ready: 'Download started. Check your Downloads.',
-    opened: 'Response card opened.',
+    opened: 'Response opened.',
+    reviewStudents: 'Compare student responses',
+    unrecordedPrompt: 'The original question was not recorded.',
+    restoreStepHint: 'Open these answers with the following prompt. The activity itself stays in place.',
     reviewTitle: 'Compare responses',
-    collect: 'Open student cards',
-    moreCards: 'Add cards',
-    how: 'Students save a card in Files and hand it in through your existing channel. Select several files to compare them here.',
-    accepts: 'Only .dd365card files for this activity. Up to 50 in this tab. Closing the tab clears the list.',
+    collect: 'Open student work',
+    moreCards: 'Add more',
+    how: 'Pupils download a PDF in Answer and return it through the usual school channel. Read the PDF or select several originals here to compare.',
+    accepts:
+      'Up to 50 original response PDFs or older responses from this activity. Reprinted PDFs are for reading only. Cleared when the tab closes.',
     loaded: 'Loaded',
     omit: 'Skipped',
-    badGroup: 'Check the activity, file size and the 50-card limit.',
+    badGroup: 'Check activity and original files. Up to 50 responses per session.',
     clearGroup: 'Clear these cards',
     areYouSure: 'Remove all responses from this tab?',
     stillThere: 'Your downloaded files will be untouched.',
@@ -1464,51 +532,558 @@ export const dd365Texts = {
     tag: 'Class',
   },
 }
+
+
+// Author the three activities here. A public day is presentation, the stable key travels in saved work.
+import slot from '../lesson/release.json'
+
+type Pair = Record<Locale, string>
+type Task = {
+  code: string, target: string, topic: Pair, ask: Pair, doIt: Pair, explain: Pair, expect: Pair, coach: Pair[],
+  timing: Record<'5'|'10'|'20'|'probe'|'exit', Pair>
+}
+type Profile = {
+  title: Pair, description: Pair, accent: string, subjectKey: string, subject: Pair, team: 1|2|3,
+  limit: Pair, words: Record<string, Pair>, tasks: Task[]
+}
+export const activity: Profile = {
+  "title": {
+    "zh-HK": "超市精明買手",
+    "en": "Smart Shopper"
+  },
+  "description": {
+    "zh-HK": "在立體超市自由步行，按家人清單找貨，核對牌子、容量和單價。走到收銀台，計算優惠、總額和找續，帶走收據。",
+    "en": "Walk through a 3D supermarket to shop for your family. Check brands, sizes and unit prices, then walk to the till to work out deals, the total and change. Keep your receipt."
+  },
+  "subjectKey": "maths",
+  "subject": {
+    "zh-HK": "數學・家校合作",
+    "en": "Maths · Home and school"
+  },
+  "team": 2,
+  "limit": {
+    "zh-HK": "所有家庭、牌子和價錢均屬虛構，只供學習。無須提供個人或付款資料。",
+    "en": "All families, brands and prices are fictional. No personal or payment details are needed."
+  },
+  "accent": "#086458",
+  "words": {},
+  "tasks": [
+    {
+      "code": "shop",
+      "target": "#walkStick",
+      "topic": {
+        "zh-HK": "替家人選貨",
+        "en": "Shop for your family"
+      },
+      "ask": {
+        "zh-HK": "兩盒鮮奶容量相同，為甚麼不能任選一盒？",
+        "en": "Why might two equally large milk cartons not be interchangeable?"
+      },
+      "doIt": {
+        "zh-HK": "面向貨架，點選貨品或按「細看」。核對牌子和分量。放進購物籃後，找出空出來的貨位。",
+        "en": "Face a shelf. Tap an item or choose Browse. Check brand and size. Add it and spot the gap."
+      },
+      "explain": {
+        "zh-HK": "核對購物籃，買齊後按「結帳」看方向。走到紅色招牌下的機械收銀員前，按「開始結帳」。",
+        "en": "Check your basket. Tap Checkout for directions, walk up to the robot under the red sign and choose Start checkout."
+      },
+      "expect": {
+        "zh-HK": "寫出一位家人的要求和兩款貨品的差別。",
+        "en": "Describe one request and the difference between two packs."
+      },
+      "coach": [
+        {
+          "zh-HK": "點選家人要求看箭頭。推搖桿或點地面步行，拖動畫面轉頭。",
+          "en": "Tap a request for directions. Use the stick or tap the floor to walk. Drag to look around."
+        },
+        {
+          "zh-HK": "面向貨架，點選貨品或按「細看」。核對牌子和分量。放進購物籃後，找出空出來的貨位。",
+          "en": "Face a shelf. Tap an item or choose Browse. Check brand and size. Add it and spot the gap."
+        },
+        {
+          "zh-HK": "核對購物籃，買齊後按「結帳」看方向。走到紅色招牌下的機械收銀員前，按「開始結帳」。",
+          "en": "Check your basket. Tap Checkout for directions, walk up to the robot under the red sign and choose Start checkout."
+        }
+      ],
+      "timing": {
+        "5": {
+          "zh-HK": "點選家人要求看箭頭。推搖桿或點地面步行，拖動畫面轉頭。",
+          "en": "Tap a request for directions. Use the stick or tap the floor to walk. Drag to look around."
+        },
+        "10": {
+          "zh-HK": "面向貨架，點選貨品或按「細看」。核對牌子和分量。放進購物籃後，找出空出來的貨位。",
+          "en": "Face a shelf. Tap an item or choose Browse. Check brand and size. Add it and spot the gap."
+        },
+        "20": {
+          "zh-HK": "開啟第七份訂單，先拿兩盒相同的奶，再換走其中一盒。畫出每盒交給哪位家人。",
+          "en": "Try order 7 with two identical milk cartons. Swap one and show who should receive each."
+        },
+        "probe": {
+          "zh-HK": "兩件同牌的貨品，容量也一定相同嗎？",
+          "en": "Do two packs of the same brand always have the same size?"
+        },
+        "exit": {
+          "zh-HK": "核對購物籃，買齊後按「結帳」看方向。走到紅色招牌下的機械收銀員前，按「開始結帳」。",
+          "en": "Check your basket. Tap Checkout for directions, walk up to the robot under the red sign and choose Start checkout."
+        }
+      }
+    },
+    {
+      "code": "basket",
+      "target": "#basketCheck",
+      "topic": {
+        "zh-HK": "檢查購物籃",
+        "en": "Check the basket"
+      },
+      "ask": {
+        "zh-HK": "優惠如何影響預算？",
+        "en": "How do deals affect the budget?"
+      },
+      "doIt": {
+        "zh-HK": "用加減鍵改數量。若要換牌子，先移除原有貨品，再按清單指示，走到合適的貨架。",
+        "en": "Use plus or minus to adjust quantities. To switch brands, remove the first item and walk back to its aisle."
+      },
+      "explain": {
+        "zh-HK": "核對預算和優惠。買一送一要拿兩件同款，贈品也要放入購物籃。",
+        "en": "Check your budget. For buy one get one free, put both matching items in the basket."
+      },
+      "expect": {
+        "zh-HK": "用一張清單說明一次換貨或調整數量的理由。",
+        "en": "Use one list to explain a swap or a quantity change."
+      },
+      "coach": [
+        {
+          "zh-HK": "查看核對結果。貨品不足時可按「返回貨架」繼續購物。",
+          "en": "Read the basket check. If something is missing, return to the shelves."
+        },
+        {
+          "zh-HK": "用加減鍵改數量。若要換牌子，先移除原有貨品，再按清單指示，走到合適的貨架。",
+          "en": "Use plus or minus to adjust quantities. To switch brands, remove the first item and walk back to its aisle."
+        },
+        {
+          "zh-HK": "核對預算和優惠。買一送一要拿兩件同款，贈品也要放入購物籃。",
+          "en": "Check your budget. For buy one get one free, put both matching items in the basket."
+        }
+      ],
+      "timing": {
+        "5": {
+          "zh-HK": "查看核對結果。貨品不足時可按「返回貨架」繼續購物。",
+          "en": "Read the basket check. If something is missing, return to the shelves."
+        },
+        "10": {
+          "zh-HK": "用加減鍵改數量。若要換牌子，先移除原有貨品，再按清單指示，走到合適的貨架。",
+          "en": "Use plus or minus to adjust quantities. To switch brands, remove the first item and walk back to its aisle."
+        },
+        "20": {
+          "zh-HK": "第 13 關需要三支同款檸檬水。先拿兩支，再加一支。哪一支免費？換成不同牌子又如何？",
+          "en": "In order 13, take two matching lemonades, then a third. Which one is free? What if you switch brands?"
+        },
+        "probe": {
+          "zh-HK": "只買一件，也能享用兩件優惠嗎？",
+          "en": "Does buying just one qualify for a two-pack deal?"
+        },
+        "exit": {
+          "zh-HK": "核對預算和優惠。買一送一要拿兩件同款，贈品也要放入購物籃。",
+          "en": "Check your budget. For buy one get one free, put both matching items in the basket."
+        }
+      }
+    },
+    {
+      "code": "checkout",
+      "target": "#checkStatus",
+      "topic": {
+        "zh-HK": "親自結帳",
+        "en": "At the till"
+      },
+      "ask": {
+        "zh-HK": "你會怎樣核對總額和找續？",
+        "en": "How will you check the total and change?"
+      },
+      "doIt": {
+        "zh-HK": "逐項按優惠和原價計算，填上金額。找續等於交付的款項減去總額。",
+        "en": "Use the deals and regular prices to fill in the amounts. For change, subtract the total from the cash paid."
+      },
+      "explain": {
+        "zh-HK": "按「核對金額」再查看收據。用其中一行算式說明你的算法。",
+        "en": "Check the amounts, then read the receipt. Explain one line of arithmetic."
+      },
+      "expect": {
+        "zh-HK": "提交一張收據，附上優惠、單價或找續的算式。",
+        "en": "Show one receipt and a deal, unit-price or change calculation."
+      },
+      "coach": [
+        {
+          "zh-HK": "先查看收銀處的清單。若未買齊，按畫面提示返回選貨。",
+          "en": "Read the till display. Follow the prompt back to the shop if items are missing."
+        },
+        {
+          "zh-HK": "逐項按優惠和原價計算，填上金額。找續等於交付的款項減去總額。",
+          "en": "Use the deals and regular prices to fill in the amounts. For change, subtract the total from the cash paid."
+        },
+        {
+          "zh-HK": "按「核對金額」再查看收據。用其中一行算式說明你的算法。",
+          "en": "Check the amounts, then read the receipt. Explain one line of arithmetic."
+        }
+      ],
+      "timing": {
+        "5": {
+          "zh-HK": "先查看收銀處的清單。若未買齊，按畫面提示返回選貨。",
+          "en": "Read the till display. Follow the prompt back to the shop if items are missing."
+        },
+        "10": {
+          "zh-HK": "逐項按優惠和原價計算，填上金額。找續等於交付的款項減去總額。",
+          "en": "Use the deals and regular prices to fill in the amounts. For change, subtract the total from the cash paid."
+        },
+        "20": {
+          "zh-HK": "第 16 關有一款豆漿可享買一送一或七五折。算出兩種整行價錢，哪些數量會令你改變選擇？",
+          "en": "One soya milk in order 16 offers buy one get one free or 25% off. Price the whole line both ways. When would your choice change?"
+        },
+        "probe": {
+          "zh-HK": "預算和交付的款項有何不同？",
+          "en": "How does the budget differ from the cash paid?"
+        },
+        "exit": {
+          "zh-HK": "按「核對金額」再查看收據。用其中一行算式說明你的算法。",
+          "en": "Check the amounts, then read the receipt. Explain one line of arithmetic."
+        }
+      }
+    }
+  ]
+}
+const choices = Object.fromEntries(activity.tasks.map(task => [
+  task.code, { ...task, start: '#' + task.code },
+]))
+const facilitation = {
+  byCode: Object.fromEntries(activity.tasks.map(t => [t.code,t.code])),
+  library: Object.fromEntries(activity.tasks.map(t => [t.code,t.timing])),
+}
 export const dd365Lessons = {
   main: {
-    id: '015',
-    view: 'main',
-    slug: 'school-journey',
-    area: 'decide',
-    subject: {
-      'zh-HK': '家校合作',
-      en: 'Home and school',
-    },
-    team: 2,
-    doIt: {
-      'zh-HK': '在大圍固定起點和終點。先停用升降機，再試避開樓梯，比較兩條路線。',
-      en: 'Keep the same endpoints in Tai Wai. Disable the lift, then avoid stairs. Compare the routes.',
-    },
-    explain: {
-      'zh-HK': '改道從哪裏開始？你會為誰多走這一段？指出距離或時間的改變。',
-      en: 'Where does the detour begin? Who would benefit? Give the change in distance or time.',
-    },
-    expect: {
-      'zh-HK': '一張列明改道原因的路線比較卡',
-      en: 'A route comparison with a reason for the detour',
-    },
-    limit: {
-      'zh-HK': '街區是教學快照。毋須輸入住址，實際出行前須查證路況及無障礙通道。',
-      en: 'These are teaching snapshots. Avoid home addresses. Check real routes and accessibility separately.',
-    },
-    title: {
-      'zh-HK': '上學路線',
-      en: 'The Journey to School',
-    },
-    ask: {
-      'zh-HK': '少走一段樓梯，要多走多遠？',
-      en: 'How much further is the way without stairs?',
-    },
-    start: '',
-    dark: false,
-    accent: '#156256',
-    feature: true,
+    id:slot.key, day:slot.day ?? '◇', view:'main', slug:slot.slug, type:slot.type,
+    subject:activity.subject, team:activity.team, title:activity.title,
+    accent:activity.accent, dark:false, limit:activity.limit, facilitation, choices,
+    ...choices[slot.preset],
   },
 }
+export const workWords: Record<string,Pair> = {
+  intro:{'zh-HK':'挑戰',en:'Challenge'}, evidence:{'zh-HK':'把觀察加入回應',en:'Add observation to response'},
+  draft:{'zh-HK':'尚未儲存',en:'Unsaved work'}, save:{'zh-HK':'儲存作品',en:'Save work'},
+  open:{'zh-HK':'開啟作品',en:'Open work'}, undo:{'zh-HK':'復原',en:'Undo'}, redo:{'zh-HK':'重做',en:'Redo'},
+  saved:{'zh-HK':'已確認取得作品檔',en:'File confirmed'}, restored:{'zh-HK':'已開啟作品',en:'Work opened'},
+  reset:{'zh-HK':'再試一次',en:'Try again'}, help:{'zh-HK':'玩法',en:'How it works'},
+  local:{'zh-HK':'作品只留在本頁。離開前請儲存作品檔。',en:'Work stays on this page. Save a file before leaving.'},
+  invalid:{'zh-HK':'無法開啟這份作品，原有進度已保留。請選擇本活動的作品檔。',en:'Choose a work file from this activity. Your work has not changed.'},
+  clearTask:{'zh-HK':'要重新開始這道題目嗎？你可以按「復原」取回這一步。',en:'Start this task again? Undo will bring this step back.'},
+  replace:{'zh-HK':'開啟作品會取代目前未儲存的進度。仍要開啟嗎？',en:'Open this file and replace unsaved work?'},
+  changes:{'zh-HK':'選取檔案期間作品有改動，請再選一次。',en:'Your work changed while opening the file. Please choose it again.'},
+  fileHint:{'zh-HK':'作品檔可繼續編輯。回應 PDF 只供分享你填寫的答案。',en:'The work file is editable. A response PDF shares the answers you enter.'},
+  more:{'zh-HK':'下一題',en:'Next task'}, previous:{'zh-HK':'上一題',en:'Previous task'},
+  ...activity.words,
+}
 
-export const dd365Files = {
-  main_primary_1: {
-    'zh-HK': '匯出圖卡與列印',
-    en: 'Export or print a card',
-  },
+// Smart Shopper vocabulary. Each tuple is [zh-HK, en].
+export const shopLabels: Record<string, [string,string]> = {
+  lemonade: ["檸檬水", "Lemonade"],
+  berryYogurt: ["士多啤梨乳酪", "Berry yogurt"],
+  peachTea: ["桃茶", "Peach tea"],
+  soyaMilk: ["豆漿", "Soya milk"],
+  wheatLoaf: ["麥包", "Wheat loaf"],
+  goldenHoney: ["蜜糖", "Honey"],
+  nuts: ["果仁", "Mixed nuts"],
+  flakes: ["粟米片", "Corn flakes"],
+  spaghetti: ["意粉", "Spaghetti"],
+  tomatoKetchup: ["番茄醬", "Ketchup"],
+  pumpkinSoup: ["南瓜湯", "Pumpkin soup"],
+  oliveOil: ["橄欖油", "Olive oil"],
+  packLA: ["檸檬島", "Lemon Isle"],
+  packLB: ["檸檬島", "Lemon Isle"],
+  packLC: ["泡泡泉", "Fizz Spring"],
+  packYA: ["莓心", "Berry Hug"],
+  packYB: ["莓心", "Berry Hug"],
+  packYC: ["粉紅熊", "Pink Bear"],
+  packTA: ["桃山", "Peach Peak"],
+  packTB: ["桃山", "Peach Peak"],
+  packTC: ["晚霞茶園", "Dusk Grove"],
+  packSA: ["豆小子", "Bean Bud"],
+  packSB: ["豆小子", "Bean Bud"],
+  packSC: ["晨芽", "Sprout Sun"],
+  packBA: ["麥叔叔", "Loaf Lane"],
+  packBB: ["麥叔叔", "Loaf Lane"],
+  packBC: ["河畔烘焙", "River Bake"],
+  packHA: ["蜂丘", "Hive Hill"],
+  packHB: ["蜂丘", "Hive Hill"],
+  packHC: ["百花田", "Bloom Vale"],
+  packNA: ["松鼠袋", "Squirrel Co"],
+  packNB: ["松鼠袋", "Squirrel Co"],
+  packNC: ["堅果山", "Nut Peak"],
+  packFA: ["晨光圈", "Rise Rings"],
+  packFB: ["晨光圈", "Rise Rings"],
+  packFC: ["金太陽", "Sun Bowl"],
+  packPA: ["小麥園", "Wheat Park"],
+  packPB: ["小麥園", "Wheat Park"],
+  packPC: ["風車坊", "Windmill"],
+  packKA: ["紅果園", "Red Garden"],
+  packKB: ["紅果園", "Red Garden"],
+  packKC: ["茄茄屋", "Toma House"],
+  packDA: ["南瓜車", "Pumpkin Cart"],
+  packDB: ["南瓜車", "Pumpkin Cart"],
+  packDC: ["小湯匙", "Little Ladle"],
+  packUA: ["青葉園", "Leaf Grove"],
+  packUB: ["青葉園", "Leaf Grove"],
+  packUC: ["橄欖村", "Olive Cove"],
+  lemonPicnic: ["第三支免費嗎？", "Third one free?"],
+  logoTrap: ["一樣大的檸檬水", "Same size, new label"],
+  berryBrunch: ["乳酪早午餐", "Brunch for two"],
+  soySale: ["優惠只選一種", "Pick one deal"],
+  peachParty: ["桃茶小聚", "Peach teatime"],
+  honeyToast: ["厚多士早餐", "Honey toast"],
+  trailMix: ["郊遊果仁包", "Trail mix"],
+  cerealRace: ["清晨穀物賽", "Cereal race"],
+  pastaParty: ["意粉派對", "Pasta party"],
+  sauceQuiz: ["雙色醬瓶", "Sauce swap"],
+  pumpkinFeast: ["南瓜湯二選一", "Soup specials"],
+  oilGifts: ["入廚禮物籃", "Kitchen gifts"],
+  nextRequest: ["要找", "Find"],
+  allFound: ["已買齊，請前往收銀處", "All set. Walk to checkout."],
+  promoEntry: ["優惠", "Deals"],
+  freeDealSoon: ["買一送一 · 拿兩件，付一件", "Buy 1 get 1 free · Take two"],
+  basicPack: ["同款才可配對", "Identical pairs only"],
+  shelfStock: ["這裏已空", "Empty here"],
+  turnFind: ["轉身找貨", "Turn to find"],
+  basketUpdate: ["已放回 {0} 件", "Returned {0}"],
+  actionStock: ["全店尚餘 {0} 件", "{0} in stock"],
+  takeAnother: ["另一個貨位", "Another slot"],
+  freeOffer: ["買一送一", "Buy 1 get 1 free"],
+  freeTag: ["買一送一", "1 + 1 FREE"],
+  percentTag: ["{0}折", "{1}% off"],
+  bestOffer: ["買一送一或{0}，整行只選較優惠的一種", "Buy 1 get 1 free or {0}. Use the better offer for the whole line."],
+  bestTag: ["買一送一或{0}", "1+1 or {0}"],
+  bestShort: ["買一送一或{0}，不可併用", "Buy 1 get 1 free or {0} · no stacking"],
+  percentDescription: ["{0} · 每件減 {1}%", "{1}% off each item"],
+  freeRules: ["拿兩件同款，只付一件的價錢。贈品也要放入籃內，單出的按原價。", "Take two identical items and pay for one. Put both in your basket. A single costs full price."],
+  freeFor: ["合共拿 {0} 件 · 付 {1} 件 · 送 {2} 件", "Take {0} · Pay for {1} · {2} free"],
+  freeMore: ["再拿一件同款，兩件合共只付一件的價錢。", "Add a second identical item for free."],
+  freeLine: ["{0} 件，{1} 件免費", "{0} items · {1} free"],
+  enterDeal: ["同款才可配對。贈品要放入籃內，折扣只適用於標明的貨品。", "Take the free items too. Choose identical items. Deals apply only where marked."],
+  noStack: ["同款整行只享一種優惠。比較兩個價錢，以較低者結帳。", "Compare both prices for the entire line. Use only the lower one."],
+  mathFreeTotal: ["同款每兩件只付一件，單件按原價。加起各款應付金額。", "Pay for one in each matching pair and full price for singles. Add all lines."],
+  mathFreeSaved: ["每對同款商品省下一件的原價。把贈品的原價加起來。", "Each matching pair saves the price of one item. Add the regular prices of the free items."],
+  mathPercentTotal: ["折後單價乘以數量，再加起各款應付金額。", "Multiply each price after the discount by the quantity. Add the amounts due."],
+  mathPercentSaved: ["每件原價乘以減價百分比，再乘以數量。加起各款節省的金額。", "Multiply the regular price by the percentage off and the quantity. Add the savings."],
+  mathMixedTotal: ["贈品不用付費。把其餘商品的折後價或原價加起來，求應付總額。", "Skip free items. Add the prices you pay after any discounts, including full-price items."],
+  mathMixedSaved: ["每件折扣商品可省下「原價 × 減價百分比」。再加上所有贈品的原價。", "Add the full value of free items to the percentage savings on the other lines."],
+  noStackTotal: ["同款整行只用較低的優惠價。加起各行應付金額。", "Use the lower deal price for the whole line. Add the amounts due on all lines."],
+  noStackSaved: ["同款整行只用較低的優惠價。用原價總和減去應付總額，求節省額。", "Use the lower deal price for the whole line. Subtract the amount due from the regular total to find the savings."],
+  savedOne: ["全店餘 {0} 件", "{0} left in store"],
+  noStock: ["暫時售罄", "Sold out"],
+  emptySlot: ["這個位置已空，請點選另一件貨品。", "This space is empty. Tap another item."],
+  returnIt: ["已放回原位", "Returned to its place"],
+  stockLimit: ["這款已全部放入籃內。", "All items of this kind are in your basket."],
+  newOffers: ["優惠挑戰", "Deal challenges"],
+  discoverDeal: ["試玩買一送一", "Try buy 1 get 1 free"],
+  originalOrders: ["家庭訂單", "Family orders"],
+  bonusOrders: ["優惠與折扣", "Deals and discounts"],
+  discountSkill: ["百分比折扣", "Percentage off"],
+  oneDealSkill: ["優惠二選一", "Choose one deal"],
+  browseGroup: ["細看這一區", "Browse this section"],
+  targetLabel: ["目的地", "Goal"],
+  labelsBoth: ["買一送一及折扣", "Free packs and discounts"],
+  findPacking: ["選擇同一區的貨品", "Choose a shelf section"],
+  offersHere: ["今日優惠", "Today's deals"],
+  turnTo: ["轉向 {0}", "Turn to {0}"],
+  pairOffer: ["同款 2 件 {0}", "2 identical packs for {0}"],
+  per100g: ["{0}每 100 g", "{0} per 100 g"],
+  wrongBrand: ["{0}要的是「{1}」，籃內這件是「{2}」。", "{0} asked for {1}. This one is {2}."],
+  wrongPackSize: ["{0}要每件 {1}，籃內這件是 {2}。", "{0} wants {1} per pack. This one is {2}."],
+  tooMany: ["{0}只要 {1} 件{2}，請減少數量。", "{0} only wants {1} × {2}. Remove the extra."],
+  extraItem: ["清單沒有這件{0}。請把它放回貨架。", "{0} is extra. Return it to the shelf."],
+  missingItem: ["{0}還欠 {1} 件。{2}", "{0} still needs {1} × {2}."],
+  lowestPricePer100G: [" · 每 100 g 最便宜", " · lowest price per 100 g"],
+  anyBrand: [" · 不限牌子", " · any brand"],
+  everythingMatchesAndFitsThe: ["貨品和數量正確，符合預算。", "Everything matches and fits the budget."],
+  anotherPackCostsLessPer: ["還有每 100 g 更便宜的選擇。試把每包價錢除以它包含的百克數。", "Another pack costs less per 100 g. Divide each price by its number of 100 g portions."],
+  overBudgetTryACheaper: ["超出預算。找出不限牌子的貨品，換成同容量、較便宜的一款。", "Over budget. Try a cheaper brand of the same size where the brand is optional."],
+  totalDue: ["應付總額", "Total due"],
+  change: ["應找回", "Change"],
+  totalSaved: ["優惠共省", "Total saved"],
+  enterAnAmountWithUp: ["請填寫金額，最多保留兩位小數。", "Enter an amount with up to two decimal places."],
+  applyTheDealToEach: ["兩件優惠只限相同包裝，每兩件配對一次，單出的按原價。", "Apply the deal to each pair of identical items. Price singles normally."],
+  multiplyEachPackPriceBy: ["先把每款的標價乘以數量，再逐項相加。", "Multiply each pack price by the quantity, then add the lines."],
+  subtractTheTotalFromThe: ["用交付的現金減去應付總額。預算只是消費上限。", "Subtract the total from the cash paid. The budget is a spending limit."],
+  divideTheGramsBy100: ["先用克數除以 100，再把整包價格除以所得的份數。", "Divide the grams by 100. Then divide the price by that number of portions."],
+  forEachPairSubtractThe: ["把每對的兩件原價減去兩件優惠價，再加起各對節省的金額。", "For each pair, subtract the deal from twice the regular price. Add the savings."],
+  isTooLow: ["偏低。", " is too low. "],
+  isTooHigh: ["偏高。", " is too high. "],
+  budget: ["預算 ", "Budget "],
+  total: ["總額 ", "Total "],
+  saved: ["節省 ", "Saved "],
+  changeLabel: ["應找回 ", "Change "],
+  showToolbar: ["顯示工具列", "Show toolbar"],
+  enlargeGame: ["放大遊戲", "Enlarge game"],
+  familyList: ["家人清單", "Family list"],
+  budgetLabel: ["預算", "Budget"],
+  openBasket: ["查看購物籃", "Open basket"],
+  basket: ["購物籃", "Basket"],
+  tapAProductToCheck: ["點選貨品，拿起查看牌子和容量。", "Tap a product to check its brand and size."],
+  walkControl: ["推動搖桿步行，輕按可向前走一步", "Push the stick to walk or tap to step forward"],
+  walkAround: ["自由步行", "Walk around"],
+  walkStart: ["推搖桿或點地面走路，拖動轉頭", "Use stick or tap floor to walk · Drag to look"],
+  walkKeys: ["WASD 步行，拖動畫面轉頭", "WASD to walk · Drag to look"],
+  lookHere: ["拖動畫面轉頭，點地面走近，點貨品拿起。", "Drag to look, tap the floor to walk, tap an item to pick it up."],
+  walkStep: ["向前一步", "Step forward"],
+  walkHere: ["輕按地面走近", "Tap the floor to walk"],
+  showMap: ["顯示超市地圖", "Show store map"],
+  hideMap: ["收起超市地圖", "Hide store map"],
+  mapHere: ["你的位置", "Your location"],
+  wayTo: ["前往{0}", "Find {0}"],
+  wayAround: ["先繞過轉角", "Round the corner"],
+  withinReach: ["可選購", "In reach"],
+  nearbyTill: ["已到收銀處", "At checkout"],
+  comeCloser: ["請走近一點，再拿起貨品。", "Walk closer to pick up an item."],
+  tillHeading: ["朝紅色招牌走，到收銀台前結帳。", "Walk to the red sign and pay at the counter."],
+  freshStand: ["鮮果攤", "Fresh fruit"],
+  fruitBox: ["運動會果盤", "Sports day fruit tray"],
+  redApple: ["紅蘋果", "Red apple"],
+  juicyOrange: ["甜橙", "Sweet orange"],
+  greenPear: ["青梨", "Green pear"],
+  eachFruit: ["每個", "Each"],
+  takeFruit: ["逐個選購", "Pick by the piece"],
+  fruitRemaining: ["攤上還有 {0} 個", "{0} left on the stand"],
+  pickFruit: ["輕按鮮果，逐個選取。價錢按個數計算。", "Tap a fruit to pick it. Prices are per piece."],
+  fruitFree: ["再拿一個同款，兩個只付一個的價錢。", "Pick two of this fruit and pay for one."],
+  lookShelf: ["細看{0}", "Browse {0}"],
+  exitShelf: ["返回走道", "Back to aisle"],
+  walkPay: ["開始結帳", "Start checkout"],
+  moveHint: ["推左下方搖桿步行，或點地面走一小段。拖動畫面轉頭或抬頭低頭。", "Push the stick or tap the floor to walk a short way. Drag to look around, up or down."],
+  keyHint: ["鍵盤用 WASD 步行，按住 Shift 可慢走，左右方向鍵轉頭，上下方向鍵前後走，Page Up 和 Page Down 抬頭低頭。按 E 細看貨架或結帳。", "Walk with WASD. Hold Shift for small steps. Use left and right arrows to turn, up and down to walk, and Page Up or Page Down to look up or down. Press E to browse or pay."],
+  leaveForTill: ["買齊後，沿紅色收銀處招牌走到櫃枱前，再按「開始結帳」。", "Once you have everything, walk to the counter under the red Checkout sign and choose Start checkout."],
+  label3dSupermarket: ["立體超市", "3D supermarket"],
+  tapAnItemToInspect: ["點選貨品查看包裝，拖動以轉換視角", "Tap an item to inspect it. Drag to look around."],
+  previousAisle: ["上一排貨架", "Previous aisle"],
+  drinks: ["飲品", "Drinks"],
+  breakfast: ["早餐", "Breakfast"],
+  pantry: ["糧食", "Pantry"],
+  nextAisle: ["下一排貨架", "Next aisle"],
+  stepCloser: ["走近貨架", "Step closer"],
+  stepBack: ["退後看走道", "Step back"],
+  turnLeft: ["向左轉", "Turn left"],
+  turnRight: ["向右轉", "Turn right"],
+  noOneRequestedThisType: ["家人沒有要求這款貨品。", "No one requested this type of item."],
+  quantity: ["數量", "Quantity"],
+  onShelfProgress: ["已拿 {0}/{1}，尚欠 {2}", "Taken {0}/{1} · Need {2}"],
+  shelfOver: ["已拿 {0}/{1}，請核對", "Taken {0}/{1} · Check"],
+  alreadyInBasket: ["籃內已有 ", "Already in basket "],
+  oneLess: ["減少一件", "One less"],
+  oneMore: ["增加一件", "One more"],
+  addToBasket: ["放進購物籃", "Add to basket"],
+  otherShelf: ["其他位置尚有 {0} 件", "{0} elsewhere"],
+  familyOrders: ["家庭訂單", "Family orders"],
+  completed: ["已完成", "Completed"],
+  brands: ["辨認牌子", "Brands"],
+  changeLabelLabel: ["數量和找續", "Change"],
+  pairDeal: ["成對優惠", "Pair deal"],
+  unitPrice: ["比較單價", "Unit price"],
+  budgetLabelLabel: ["預算挑戰", "Budget"],
+  allSkills: ["綜合挑戰", "All skills"],
+  receiptBook: ["收據簿", "Receipt book"],
+  replayThisOrder: ["重玩這一關", "Replay this order"],
+  switchOrders: ["更換訂單？", "Switch orders?"],
+  theBasketAndCalculationsWill: ["將會清空目前的購物籃和計算。你可以先儲存作品，或稍後按「復原」。", "The basket and calculations will be cleared. Save your work first or use Undo afterwards."],
+  saveFirst: ["先儲存", "Save first"],
+  cancel: ["取消", "Cancel"],
+  start: ["開始", "Start"],
+  removeOne: ["減少", "Remove one"],
+  addOne: ["增加", "Add one"],
+  returnToShelf: ["放回貨架", "Return to shelf"],
+  goToCheckout: ["前往收銀處", "Go to checkout"],
+  editBasket: ["修改購物籃", "Edit basket"],
+  backToShelves: ["返回貨架", "Back to shelves"],
+  beforeCheckout: ["結帳前檢查", "Before checkout"],
+  yourBasketIsEmpty: ["籃內暫時沒有貨品", "Your basket is empty"],
+  tapARequestToFind: ["點選清單上的要求，按箭頭方向走向貨架。", "Tap a request and follow the arrow to its aisle."],
+  viewReceipt: ["查看收據", "View receipt"],
+  pairIdenticalItemsAnyRemaining: ["相同貨品每兩件配對一次，其餘按原價計算。", "Pair identical items. Any remaining singles cost the regular price."],
+  checkout: ["收銀處", "Checkout"],
+  items: ["件", "items"],
+  doTheMaths: ["算一算", "Do the maths"],
+  cashPaid: ["交付現金", "Cash paid"],
+  chooseAnAmountAndUse: ["點選金額，用下方數字鍵或鍵盤輸入。", "Choose an amount and use the keypad or your keyboard."],
+  backspace: ["刪去一位", "Backspace"],
+  clear: ["清除", "Clear"],
+  nextField: ["下一欄", "Next field"],
+  checkAmounts: ["核對金額", "Check amounts"],
+  allOrdersComplete: ["全數完成！", "All orders complete!"],
+  paidInFull: ["結帳成功！", "Paid in full!"],
+  everyoneGotWhatTheyAsked: ["家人收到所需貨品。", "Everyone got what they asked for."],
+  playAgain: ["再玩一輪", "Play again"],
+  nextOrder: ["下一份訂單", "Next order"],
+  exportReceipt: ["匯出收據", "Export receipt"],
+  receipt: ["購物收據", "Receipt"],
+  regularPrices: ["原價合計", "Regular prices"],
+  savedLabel: ["優惠共省", "Saved"],
+  totalLabel: ["應付總額", "Total"],
+  budgetLeft: ["預算餘額", "Budget left"],
+  checkTheAmountsWhenReady: ["輸入後請核對金額。", "Check the amounts when ready."],
+  pickUp: ["拿起", "Pick up"],
+  visit: ["前往", "Visit"],
+  added: [" 已放進購物籃", " added"],
+  shelves: ["貨架", "Shelves"],
+  receiptLabel: ["收據", "Receipt"],
+  checkoutLabel: ["結帳", "Checkout"],
+  shoppingListAndReceipt: ["購物清單與收據", "Shopping list and receipt"],
+  readEachRequestShopWithin: ["看清家人的要求，在預算內買齊貨品，親自計算金額。", "Read each request, shop within the budget and calculate the amounts yourself."],
+  explore: ["逛超市", "Explore"],
+  tapARequestOrSwipe: ["點選清單上的要求，箭頭會指出貨架方向。走近並面向貨架，點選包裝，或按「細看」切換三組貨品。", "Tap a request for a bearing to its aisle. Face the shelf and tap a pack. Browse lets you switch between three sections."],
+  pickItems: ["選貨", "Pick items"],
+  tapAnItemToRead: ["核對牌子和容量，按加減鍵選數量。第 25 關可在 04 鮮果攤逐個選取。從購物籃減去一件，看看它回到哪個貨位。", "Check labels and quantities. In order 25, pick individual fruit at stand 04. Remove an item from the basket and find it back in place."],
+  compare: ["比較", "Compare"],
+  compareDifferentWeightsByCost: ["先算每 100 g 的價錢。買一送一時，拿兩件同款只付一件的價錢。若可選另一折扣，分別算出整行價錢，取較低者。", "Compare cost per 100 g. For buy one get one free, pay once for each matching pair. If offers compete, price the entire line both ways. Use the lower price."],
+  pay: ["收銀", "Pay"],
+  stayWithinBudgetSubtractThe: ["總額不能超出預算。用交付的現金減去總額，便知道應找回多少。結帳後可匯出收據，或儲存整份作品供下次繼續。", "Stay within budget. Subtract the total from the cash paid to get change. Export a receipt or save your work to continue later."],
+  theFamiliesBrandsAndPrices: ["所有貨品、牌子和價錢均屬虛構。毋須輸入個人或付款資料。", "The families, brands and prices are fictional. No personal or payment details are needed."],
+  originalShopPackagingAndOrders: ["超市場景、包裝和訂單均為本活動原創。所有金額以港元計算。", "Original shop, packaging and orders created for this activity. All amounts are in Hong Kong dollars."],
+  smartShopper: ["超市精明買手", "Smart Shopper"],
+  shoppingReceipt: ["購物收據", "Shopping receipt"],
+  shoppingWorksheet: ["購物練習清單", "Shopping worksheet"],
+  notYetPaid: ["尚未結帳", "Not yet paid"],
+  shoppingSimulationFictionalBrandsAnd: ["購物模擬練習 · 牌子及價格均屬虛構", "Shopping simulation · Fictional brands and prices"],
+  coldDrinks: ["冷藏飲品", "Cold drinks"],
+  breakfastLabel: ["早餐小食", "Breakfast"],
+  pantryLabel: ["入廚好物", "Pantry"],
+  mum: ["媽媽", "Mum"],
+  dad: ["爸爸", "Dad"],
+  gran: ["外婆", "Gran"],
+  littleBrother: ["弟弟", "Little brother"],
+  bigSister: ["姐姐", "Big sister"],
+  milk: ["鮮奶", "Milk"],
+  orangeJuice: ["橙汁", "Orange juice"],
+  oats: ["燕麥", "Oats"],
+  cookies: ["曲奇", "Cookies"],
+  corn: ["粟米", "Corn"],
+  rice: ["白米", "Rice"],
+  mooVale: ["沐丘", "Moo Vale"],
+  petalCow: ["花牧", "Petal Cow"],
+  sunnyPip: ["柑日", "Sunny Pip"],
+  zestBoat: ["橙船", "Zest Boat"],
+  dawnOak: ["早森", "Dawn Oak"],
+  oatBloom: ["麥朵", "Oat Bloom"],
+  lunaChip: ["脆月", "Luna Chip"],
+  cubCrumb: ["甜小熊", "Cub Crumb"],
+  cobIsle: ["金穗島", "Cob Isle"],
+  fieldHut: ["田田屋", "Field Hut"],
+  riceCloud: ["稻雲", "Rice Cloud"],
+  heronRow: ["白鳥田", "Heron Row"],
+  breakfastRun: ["早餐送到家", "Breakfast run"],
+  parkPicnic: ["公園野餐", "Park picnic"],
+  theThirdTin: ["三罐的秘密", "The third tin"],
+  oatShowdown: ["燕麥比一比", "Oat showdown"],
+  dinnerFor54: ["五十四元的晚餐", "Dinner for $54"],
+  familyParty: ["家庭派對", "Family party"],
+  twoKindsOfMilk: ["兩盒不同的奶", "Two kinds of milk"],
+  filmNight: ["電影之夜", "Film night"],
+  campingTrip: ["露營補給", "Camping trip"],
+  bagsOfRice: ["米袋有多重", "Bags of rice"],
+  makeItFit: ["精打細算", "Make it fit"],
+  weekendStockUp: ["週末大採購", "Weekend stock-up"],
+  pairTicket: ["2 件 $", "2 for $"],
 }

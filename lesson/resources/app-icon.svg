@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill-rule="evenodd" data-day="015" data-variant="full"><rect fill="#a54035" x="0" y="0" width="100" height="100" rx="24"/><rect fill="#122e51" x="20" y="68" width="12" height="18" rx="4"/><rect fill="#122e51" x="68" y="68" width="12" height="18" rx="4"/><rect fill="#fffdf6" x="18" y="12" width="64" height="67" rx="10"/><path fill="#fff0cc" d="M18 49 82 66 82 79 18 79Z"/><rect fill="#ffca45" x="18" y="56" width="64" height="19" rx="4"/><path fill="#f38b30" d="M19 56 62 56 81 75 45 75Z"/><rect fill="#122e51" x="24" y="20" width="52" height="14" rx="3"/><rect fill="#122e51" x="24" y="39" width="52" height="16" rx="2"/><path fill="#5598eb" d="M24 20 52 20 36 34 24 34Z"/><path fill="#5598eb" d="M24 39 55 39 41 55 24 55Z"/><rect fill="#ffca45" x="52" y="24" width="18" height="5" rx="1"/><rect fill="#fffdf6" x="51" y="37" width="3" height="19" rx="0"/><circle fill="#fffdf6" cx="30" cy="66" r="4"/><circle fill="#fffdf6" cx="70" cy="66" r="4"/><rect fill="#a54035" x="41" y="64" width="18" height="4" rx="2"/><path fill="none" stroke="#ffac7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 88H88"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" data-day="015" role="img" aria-label="Smart Shopper">
+<rect width="128" height="128" rx="29" fill="#097367"/>
+<path d="M22 66h84l-9 40H31Z" fill="#064f4d"/>
+<path d="M22 60h84l-10 42H32Z" fill="#ffd260"/>
+<g transform="rotate(-12 46 46)"><path d="M31 59V32l7-10h21l5 10v27" fill="#fff5d8"/><path fill="#2496cc" d="M31 34h33v22H31z"/><path fill="#a9e1ec" d="M31 34l7-12h20l6 12z"/><circle cx="47" cy="45" r="7" fill="#fff"/></g>
+<circle cx="83" cy="47" r="20" fill="#ff7554"/><path d="M79 30Q79 9 104 18Q98 33 79 30" fill="#ace27f"/>
+<rect x="14" y="55" width="100" height="16" rx="8" fill="#ffefaf"/>
+<path d="M46 79l2 11m16-11v11m18-11-2 11" stroke="#975127" stroke-width="7" stroke-linecap="round"/>
+<path d="M65 58l17-24" stroke="#163b40" stroke-width="8" stroke-linecap="round"/><circle cx="64" cy="62" r="6" fill="#163b40"/>
+</svg>
