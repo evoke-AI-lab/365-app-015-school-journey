@@ -1,0 +1,17 @@
+{
+  "shop": [
+    "#walkStick",
+    "#walkCanvas",
+    "_tab:checkout"
+  ],
+  "basket": [
+    "#basketCheck",
+    "#basketLines",
+    "#shopNext"
+  ],
+  "checkout": [
+    "#checkStatus",
+    "#checkFields",
+    "#checkGo"
+  ]
+}
