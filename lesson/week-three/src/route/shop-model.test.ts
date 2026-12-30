@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { goods, orders, price, parseMoney, assess, begin, edit, verify, validate, unitPrice, submit, paid, nextOrder, receipt } from './shop-model.js'
 
+const language = vi.hoisted(() => ({ english: true }))
 vi.mock('../shared/ui.js', () => ({
-  en: () => true,
+  en: () => language.english,
   tx: (zh:string,en:string) => en ?? zh,
 }))
 const answers = [
@@ -126,6 +127,44 @@ describe('Smart Shopper / shelf and checkout',()=>{
     expect(validate(forged)).toBeFalsy()
     for(const s of [{area:'wai',plans:[]},null,{}, {...file,index:12}, {...draft,basket:{other:1}}, {...draft,basket:{ma:-1}}, {...draft,entries:{total:'1.999'}}, {...draft,entries:{change:'4'}}, {...draft,extra:1}])
       expect(validate(s)).toBeFalsy()
+  })
+})
+
+describe('Checkout hints for each promotional order',()=>{
+  it('distinguishes the sum to pay from savings in both languages',async()=>{
+    const {advice}=await import('./'+'words.js')
+    const deals=['mathMixed','mathMixed','mathFree','noStack','mathMixed','mathPercent','mathMixed',
+      'mathMixed','mathMixed','mathFree','noStack','mathPercent','mathMixed']
+    expect(orders.length).toBe(12+deals.length)
+    try {
+      for (const [offset,kind] of deals.entries()) {
+        const result=assess(fill(offset+12))
+        expect(result.promotion).toBe(kind)
+        expect(result.questions.discount).toBe(result.saved)
+        expect(result.questions.total).toBe(result.total)
+        if (offset===0) expect([result.total,result.saved]).toEqual([3200,1200])
+        if (offset===5) expect([result.total,result.saved]).toEqual([6510,1590])
+        for (const english of [true,false]) {
+          language.english=english
+          for (const reason of ['low','high']) {
+            const clue=(field:string)=>advice(result,{field,reason}).split(english?'. ':'。').slice(1).join(english?'. ':'。')
+            const tag='Order '+(offset+13)+', '+(english?'en':'zh-HK')+', '+reason
+            const total=clue('total'),discount=clue('discount')
+            expect(total,tag).not.toBe(discount)
+            expect(total,tag).toMatch(english?/pay|due/i:/應付|需付/)
+            expect(discount,tag).toMatch(english?/sav/i:/節省|省下/)
+            if(kind==='noStack'){
+              for(const text of [total,discount])expect(text,tag).toMatch(english?/lower/i:/較低/)
+            }
+            if(kind==='mathPercent'||kind==='mathMixed'){
+              expect(total,tag).toMatch(english?/after|100%/i:/折後/)
+              expect(discount,tag).toMatch(english?/percentage|percent off/i:/減價百分比/)
+            }
+            expect(advice(result,{field:'total',reason:'blank'})).toBe(advice(result,{field:'discount',reason:'blank'}))
+          }
+        }
+      }
+    } finally {language.english=true}
   })
 })
 

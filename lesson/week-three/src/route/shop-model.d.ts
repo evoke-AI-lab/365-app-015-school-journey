@@ -12,6 +12,7 @@ type Receipt = {index: number, basket: Basket, entries: Entries}
 type State = Receipt & {schema:'smart-shopper-v2', picked:Record<string,number[]>,  complete:boolean, receipts:Receipt[]}
 type Issue = {id?:string, reason:string, need?:Need}
 type Assessment = {
+  promotion:'' | 'mathFree' | 'mathPercent' | 'mathMixed' | 'noStack',
   progress: {need:Need, n:number, done:boolean, wrong:boolean}[],
   total:number, saved:number, issues:Issue[], questions:Record<string, number>, compare?:Need
 }

@@ -52,7 +52,9 @@ export function advice(result,error) {
     unit: tx('divideTheGramsBy100'),
     discount:tx('forEachPairSubtractThe'),
   }
-  if(result.promotion)clue.discount=clue.total=tx(result.promotion)
+  if(result.promotion&&(field==='total'||field==='discount')){
+    clue[field]=tx(result.promotion+(field==='total'?'Total':'Saved'))
+  }
   return fieldName(field,result)+(reason==='low'?tx('isTooLow'):tx('isTooHigh'))+clue[field]
 }
 export function formula(id,n){
