@@ -35,5 +35,43 @@
   "languages": [
     "zh",
     "en"
-  ]
+  ],
+  "guide": {
+    "search": {
+      "zh-HK": [
+        "單價",
+        "超市",
+        "容量",
+        "折扣",
+        "找續",
+        "預算",
+        "購物清單"
+      ],
+      "en": [
+        "unit price",
+        "supermarket",
+        "capacity",
+        "discounts",
+        "change",
+        "budgeting",
+        "shopping list"
+      ]
+    },
+    "classroom": {
+      "zh-HK": "把家庭購物清單分成指定品牌和可以替換的貨品。請每組挑選兩件容量不同的同類貨品，先估哪件較划算，再換算成每 100 毫升或每 100 克的價格。\n\n結帳前先寫下預計總額和找續。核對收據時，請同伴找出一項優惠生效的條件，以及一件即使單價低也不宜多買的貨品。",
+      "en": "Separate required brands from items that allow substitutions. Choose two sizes of one product and predict which is better value. Compare prices per 100 mL or 100 g.\n\nEstimate the total and change before checkout. Use the receipt to explain one condition for a discount and one reason to buy a smaller pack despite its higher unit price."
+    },
+    "faq": [
+      {
+        "question": {
+          "zh-HK": "怎樣比較兩個不同容量的優惠裝？",
+          "en": "How can we compare offers on packs of different sizes?"
+        },
+        "answer": {
+          "zh-HK": "先按實際購買數量算出優惠後應付總額，再除以總容量，用相同單位比較。最後檢查有沒有超出預算或清單所需的數量。",
+          "en": "Work out the amount payable for the quantity being bought. Divide by the total quantity using a common unit, then check the budget and how much the family needs."
+        }
+      }
+    ]
+  }
 }
